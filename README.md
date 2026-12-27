@@ -1,177 +1,158 @@
-<div align="center"> 
-<picture>
-    <source
-      width="512px"
-      media="(prefers-color-scheme: dark)"
-      srcset="https://raw.githubusercontent.com/MorpheApp/.github/refs/heads/main/profile/assets/morphe-wordmark/morphe_wordmark_dark.svg"
-    />
-    <img 
-      width="512px"
-      alt="Morphe"
-      src="https://raw.githubusercontent.com/MorpheApp/.github/refs/heads/main/profile/assets/morphe-wordmark/morphe_wordmark_light.svg"
-    />
-</picture>
+<div align="center">
+  <img src="assets/patchbox_logo.svg" width="128" height="128" alt="PatchBox logo" />
 
-[![Website badge](https://img.shields.io/badge/Website-gray.svg?logo=data:image/svg%2bxml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiIHN0YW5kYWxvbmU9Im5vIj8+CjwhLS0gQ29weXJpZ2h0IDIwMjUgTW9ycGhlLiBUaGlzIGlzIGNvcHlyaWdodGVkIGNvbnRlbnQsIGFuZCBub3QgbGljZW5zZWQgdW5kZXIgb3BlbiBzb3VyY2UgdGVybXMuCiAgICAgU2VlIGh0dHBzOi8vZ2l0aHViLmNvbS9Nb3JwaGVBcHAvbW9ycGhlLWJyYW5kaW5nIC0tPgoKPHN2ZwogICB3aWR0aD0iNTEyIgogICBoZWlnaHQ9IjUxMiIKICAgdmlld0JveD0iMCAwIDUxMiA1MTIiCiAgIHZlcnNpb249IjEuMSIKICAgaWQ9InN2ZzIiCiAgIHNvZGlwb2RpOmRvY25hbWU9Im1vcnBoZV9sb2dvX2xpZ2h0LnN2ZyIKICAgaW5rc2NhcGU6dmVyc2lvbj0iMS40LjIgKGViZjBlOTQwZDAsIDIwMjUtMDUtMDgpIgogICB4bWxuczppbmtzY2FwZT0iaHR0cDovL3d3dy5pbmtzY2FwZS5vcmcvbmFtZXNwYWNlcy9pbmtzY2FwZSIKICAgeG1sbnM6c29kaXBvZGk9Imh0dHA6Ly9zb2RpcG9kaS5zb3VyY2Vmb3JnZS5uZXQvRFREL3NvZGlwb2RpLTAuZHRkIgogICB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciCiAgIHhtbG5zOnN2Zz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciPgogIDxzb2RpcG9kaTpuYW1lZHZpZXcKICAgICBpZD0ibmFtZWR2aWV3MiIKICAgICBwYWdlY29sb3I9IiNmZmZmZmYiCiAgICAgYm9yZGVyY29sb3I9IiMwMDAwMDAiCiAgICAgYm9yZGVyb3BhY2l0eT0iMC4yNSIKICAgICBpbmtzY2FwZTpzaG93cGFnZXNoYWRvdz0iMiIKICAgICBpbmtzY2FwZTpwYWdlb3BhY2l0eT0iMC4wIgogICAgIGlua3NjYXBlOnBhZ2VjaGVja2VyYm9hcmQ9IjAiCiAgICAgaW5rc2NhcGU6ZGVza2NvbG9yPSIjZDFkMWQxIgogICAgIGlua3NjYXBlOnpvb209IjEuMTU0Mjk2OSIKICAgICBpbmtzY2FwZTpjeD0iMjU2IgogICAgIGlua3NjYXBlOmN5PSIyNTYiCiAgICAgaW5rc2NhcGU6d2luZG93LXdpZHRoPSIxNDQwIgogICAgIGlua3NjYXBlOndpbmRvdy1oZWlnaHQ9IjgzNiIKICAgICBpbmtzY2FwZTp3aW5kb3cteD0iMCIKICAgICBpbmtzY2FwZTp3aW5kb3cteT0iMCIKICAgICBpbmtzY2FwZTp3aW5kb3ctbWF4aW1pemVkPSIxIgogICAgIGlua3NjYXBlOmN1cnJlbnQtbGF5ZXI9InN2ZzIiPgogICAgPGlua3NjYXBlOnBhZ2UKICAgICAgIHg9IjAiCiAgICAgICB5PSIwIgogICAgICAgd2lkdGg9IjUxMiIKICAgICAgIGhlaWdodD0iNTEyIgogICAgICAgaWQ9InBhZ2UyIgogICAgICAgbWFyZ2luPSIwIgogICAgICAgYmxlZWQ9IjAiIC8+CiAgPC9zb2RpcG9kaTpuYW1lZHZpZXc+CiAgPGRlZnMKICAgICBpZD0iZGVmczIiIC8+CiAgPCEtLSBMZXR0ZXIgLS0+CiAgPGcKICAgICBpZD0iTGV0dGVyIgogICAgIHN0eWxlPSJmaWxsOiNmZmZmZmY7ZmlsbC1vcGFjaXR5OjEiPgogICAgPHBhdGgKICAgICAgIGlkPSJMZWZ0IgogICAgICAgZD0ibSAxMjMsMTQwIGMgLTIxLDAgLTM5LDE3IC00MCwzOCB2IDE5MiBjIDEsMjEgMTksMzggNDAsMzggMjEsMCAzOSwtMTcgNDAsLTM4IFYgMTc4IGMgLTEsLTIxIC0xOSwtMzggLTQwLC0zOCB6IgogICAgICAgZmlsbD0iIzFFNUFBOCIKICAgICAgIHN0eWxlPSJmaWxsOiNmZmZmZmY7ZmlsbC1vcGFjaXR5OjEiIC8+CiAgICA8cGF0aAogICAgICAgaWQ9IlJpZ2h0IgogICAgICAgZD0ibSAzNDksMjg1IHYgODUgYyAxLDIxIDE5LDM4IDQwLDM4IDIxLDAgMzksLTE3IDQwLC0zOCBWIDE4MiBjIC0xMSwtMTQgLTc0LDYzIC04MCwxMDMgeiIKICAgICAgIGZpbGw9IiMwMEFGQUUiCiAgICAgICBzdHlsZT0iZmlsbDojZmZmZmZmO2ZpbGwtb3BhY2l0eToxIiAvPgogICAgPHBhdGgKICAgICAgIGlkPSJNaWRkbGUiCiAgICAgICBkPSJtIDEyNywxMDggYyAtMzQsMCAtNDQsMjUgLTQ0LDQwIHYgNTQgYyAzMCwtMzMgNzUsMjcgODAsMzMgMjgsMzIgNDQsODcgOTMsODkgNDgsLTIgNjcsLTU2IDkzLC04OSAwLDAgNDUsLTc0IDgwLC04MCAwLC0yOCAtMTEsLTQ3IC00NCwtNDcgLTM0LDAgLTU4LDUwIC03NSw3MiAtMTcsMjIgLTI1LDQ2IC01NCw0NiAtMjksMCAtMzgsLTI1IC01NCwtNDYgLTE3LC0yMiAtNDEsLTcyIC03NSwtNzIgeiIKICAgICAgIGZpbGw9InVybCgjbGluZWFyR3JhZGllbnQyKSIKICAgICAgIHN0eWxlPSJmaWxsOiNmZmZmZmY7ZmlsbC1vcGFjaXR5OjEiIC8+CiAgPC9nPgo8L3N2Zz4K&style=for-the-badge)](https://morphe.software) [![Documentation badge](https://img.shields.io/badge/Documentation-gray?style=for-the-badge&logo=github)](https://github.com/MorpheApp/morphe-documentation#readme) [![Guides badge](https://img.shields.io/badge/Guides-gray?style=for-the-badge&logo=bookstack&logoColor=white)](docs/README.md) [![Subreddit badge](https://img.shields.io/badge/Reddit-gray?style=for-the-badge&logo=reddit&logoColor=white)](https://www.reddit.com/r/MorpheApp) [![Crowdin badge](https://img.shields.io/badge/Translations-gray?style=for-the-badge&logo=crowdin)](https://morphe.software/translate)
-<br>
+  <h1>PatchBox</h1>
+
+  <p><strong>An open-source Android app patcher with a built-in APK downloader.</strong><br/>
+  Fetch the exact target APK inside the app, apply patches locally on your device, and install — no root required.</p>
+
+  <p>
+    <a href="https://github.com/darsaliq00/PatchBox/releases"><img alt="Releases" src="https://img.shields.io/github/v/release/darsaliq00/PatchBox?label=Release&color=4F46E5" /></a>
+    <a href="LICENSE"><img alt="License: GPL-3.0" src="https://img.shields.io/badge/License-GPL--3.0-10B981" /></a>
+    <img alt="Android 8.0+" src="https://img.shields.io/badge/Android-8.0%2B-0EA5E9" />
+  </p>
+
+  <p>
+    <a href="https://github.com/darsaliq00/PatchBox/releases/latest"><strong>→ Download Latest Release</strong></a>
+    &nbsp;·&nbsp;
+    <a href="docs/README.md"><strong>Guides</strong></a>
+    &nbsp;·&nbsp;
+    <a href="#-credits--attribution"><strong>Credits</strong></a>
+    &nbsp;·&nbsp;
+    <a href="#-license--trademark-compliance"><strong>License</strong></a>
+  </p>
 </div>
 
-&nbsp;
-<p align="center">
-  <a href="https://morphe.software" title="Download Morphe">
-    <img src="https://raw.githubusercontent.com/MorpheApp/.github/refs/heads/main/profile/assets/download-morphe.svg" alt="Download Morphe" width="240"/>
-  </a>
-</p>
-&nbsp;
+---
 
-# 📦 PatchBox
+## ✨ Overview
 
-> An independent fork of [Morphe](https://github.com/MorpheApp/morphe-manager) with a built-in automatic APK downloader.
+**PatchBox** is an independent, GPLv3-licensed Android app patcher based on [`MorpheApp/morphe-manager`](https://github.com/MorpheApp/morphe-manager) and integrated with [`AuroraOSS/gplayapi`](https://gitlab.com/AuroraOSS/gplayapi).
 
-PatchBox is an Android app patcher based on [`MorpheApp/morphe-manager`](https://github.com/MorpheApp/morphe-manager) — patching apps locally on your device without root required, plus built-in APK fetching so you don't have to hunt for download links manually.
+It patches compatible Android apps locally on your device and eliminates manual APK hunting with a built-in multi-stage downloader:
 
-- **Package ID:** `com.darsaliq.patchbox` *(installs side-by-side with official Morphe)*
-- **Releases:** **[→ Download PatchBox Releases](https://github.com/darsaliq00/morphe-manager/releases)**
-- **Upstream project:** [MorpheApp/morphe-manager](https://github.com/MorpheApp/morphe-manager)
+1. **Google Play Store (`gplayapi` 4.0.1)** — anonymous checkin by default (no Google account or external dispenser required), plus optional Google account / AAS token sign-in.
+2. **Direct HTTP & GitHub Releases** — fetches direct APK/archive links and ABI-matched GitHub release assets with live progress.
+3. **In-app WebView fallback** — opens fallback pages (APKMirror, Uptodown, APKCube, etc.) inside PatchBox, automatically intercepts the APK download (with cookies, `User-Agent`, and `Referer` preserved), and hands the file straight into verification and patching.
+
+PatchBox uses its own distinct **name**, **package ID** (`com.darsaliq.patchbox`), **launcher icon**, **notification icons**, and **wordmark**, so it installs cleanly side-by-side with official Morphe Manager.
+
+---
+
+## 📲 Download & Install
+
+1. Go to the **[Releases page](https://github.com/darsaliq00/PatchBox/releases)**.
+2. Download `PatchBox-<version>-release.apk` under **Assets**.
+3. Open the APK on your Android device (Android 8.0+) and tap **Install**.
+4. Enable **Install unknown apps** if prompted by Android.
+
+> *Note: GitHub Actions release builds are signed with the default debug keystore unless you supply a custom `keystore.jks` secret. Always download APKs from this repository's Releases page.*
+
+---
 
 ## ⬇️ Built-in APK Downloader
 
-When you tap **"Yes, help me find the APK"**, PatchBox runs this fallback chain and feeds the result straight into the standard package, version, and signature checks:
+When patching an app and tapping **"Yes, help me find the APK"**, PatchBox automatically runs:
 
-1. **Google Play Store ([`gplayapi`](https://gitlab.com/AuroraOSS/gplayapi) 4.0.1):**
-   - **Anonymous mode** *(default)* — direct anonymous Play checkin with no Google account or external token dispenser required.
-   - **Google account mode** — sign in via the embedded `accounts.google.com/EmbeddedSetup` WebView or paste an existing AAS token (`aas_et/…`). *(Use a throwaway/burner account; auth tokens stay on-device and are excluded from backups.)*
-   - Fetches the exact `deviceVersionCode` declared by the patch bundle (falling back across compatible `versionCodes` / latest version), switches to a TV profile (`bravia_vu2`) for Android TV builds, and packages split APKs into `.apks` automatically (or falls back if the bundle requires a single monolithic `.apk`).
-2. **Direct HTTP & GitHub Releases:** downloads direct APK/archive URLs and ABI-matched GitHub release assets with live progress.
-3. **In-app WebView fallback:** opens fallback pages (such as APKMirror, Uptodown, or APKCube) inside PatchBox, automatically intercepts the APK download (carrying WebView cookies, `User-Agent`, and `Referer`), and hands the file back to the patcher.
+| Stage | Source | Notes |
+| --- | --- | --- |
+| 1 | **Google Play (`gplayapi` 4.0.1)** | Requests the exact `deviceVersionCode` declared by the patch bundle (falling back across compatible `versionCodes` or latest version). Uses a TV profile (`bravia_vu2`) automatically for Android TV builds. Packs split APKs into `.apks` when split archives are allowed. |
+| 2 | **Direct HTTP / GitHub Releases** | Downloads direct `.apk`/`.apkm`/`.apks`/`.xapk` links and ABI-matched GitHub release assets directly inside the app with live progress. |
+| 3 | **In-app WebView fallback** | Opens fallback pages inside PatchBox. Once a download starts (including after any interactive check you complete yourself), `DownloadListener` captures the file and streams it inside the app. |
 
-### Configuring it
-Go to **Settings → Files → Built-in APK downloader** to:
-- Toggle **Download from Google Play first** and **In-app browser fallback**
-- Switch between **Anonymous mode** and **Google account** (sign in with Google, sign in with AAS token, or sign out)
-- Test the Play connection
-- Choose the **Device profile** used for Play requests
+Every downloaded file still passes through the standard **package name**, **version**, and **signature** checks before patching begins.
 
-### Building via GitHub Actions
-Run **Actions → Build PatchBox APK** manually with:
-- `variant`: `release` (default, minified/non-debug) or `debug`
-- `release_tag` *(optional)*: publish the APK directly to a GitHub Release (e.g., `v2.13.0-patchbox.1`)
-- `existing_run_id` *(optional)*: reuse an already-built APK artifact from a previous run instead of rebuilding
+### Configuring the Downloader
 
-> *Note: PatchBox is an unofficial derivative work based on Morphe and is not endorsed by or affiliated with Morphe. See the [License](#-license) section below for GPLv3 Section 7 terms.*
+Open **Settings → Files → Built-in APK downloader**:
 
-## 🚀 How it works
+- **Download from Google Play first** — toggle Play-first resolution on/off.
+- **In-app browser fallback** — automatically open fallback web pages inside PatchBox.
+- **Authentication mode:**
+  - **Anonymous mode** *(default)* — direct anonymous Play checkin; no Google account or token dispenser server needed.
+  - **Google account** — sign in via the embedded `accounts.google.com/EmbeddedSetup` WebView, or enter an email + long-lived AAS token (`aas_et/…`).
+- **Test connection** — verify anonymous checkin or validate your saved Google session.
+- **Device profile** — choose which bundled device profile Google Play serves builds for (default: `Pixel 9a`).
 
-1. **Install Morphe** from [morphe.software](https://morphe.software).
-2. **Pick an app** - YouTube, YouTube Music, or Reddit are supported out of the box.
-3. **Choose your mode:**
-    - **Simple mode** - designed for a one-tap experience. Just tap Patch and Morphe handles the rest with sensible defaults. No configuration needed.
-    - **Expert mode** - gives you full control. Choose exactly which of the 100+ patches to apply, configure per-patch options (colors, toggles, and more), and fine-tune everything before patching.
-4. **Provide the APK** - Morphe guides you through obtaining the original app file via step-by-step dialogs. The patching itself happens entirely on your device.
-5. **Install and enjoy** - once patching is complete, install the result like any normal APK.
+> **Account safety note:** If you enable Google account mode, use a **throwaway/burner Google account** rather than your primary account. Google may flag accounts used with unofficial Play clients. Auth tokens remain strictly on your device and are never included in settings backups.
 
-Everything happens locally. Morphe never uploads your APKs or personal data anywhere.
-
-## 📖 Guides
-
-Step-by-step walkthroughs with screenshots, covering patching in both modes, installers, updates, patch sources, backups, and customization: **[→ Morphe guides](docs/README.md)**
+---
 
 ## 🔧 Features
 
-**Patching**
-- Simple mode for one-tap patching with curated defaults
-- Expert mode for full patch selection, per-patch configuration, and experimental version support
-- Expert mode also shows an expanded patching screen with real-time logs and live RAM usage monitoring during patching
-- 100+ patches for YouTube, YouTube Music, and Reddit
-- Support for split APKs
-- Optional "Optimize for device architecture" mode - skips split APK modules for unsupported CPU architectures, locales, and screen densities during merge, and strips native libraries for unsupported architectures from plain APKs after patching
-- Sends a notification the moment patching finishes, so you don't have to keep the app open
-- Optional completion sound, with a distinct tone for success and failure
-- Optional auto-install right after patching completes, through Shizuku, or through the system installer where Android lets Morphe replace a build it installed itself
-- Batch patching - select several apps and patch them in one queue, with every question asked
-  up front so the run never stops to wait for you
-- A re-patch banner on the home screen when a patch source releases changes for your apps, counting them and queueing them all in one tap
+- **Simple & Expert patching modes** — one-tap curated defaults or full per-patch selection, options, and real-time logs.
+- **Split APK & architecture optimization** — handles `.apk`, `.apks`, `.apkm`, and `.xapk`, stripping unused native libraries if enabled.
+- **Batch patching** — queue multiple apps in one run.
+- **Multiple installers** — Standard Android installer, Shizuku / Shizuku+ / Sui, Root mount (Magisk / KernelSU), Play Store installer variants, and third-party installers.
+- **Patch sources** — add compatible patch bundles via URL or local `.mpp` files, with prerelease toggles and sorting/categories.
+- **Customization** — Material You, Pure Black OLED theme, custom accent colors, custom app icons/names/header logos for patched apps, and animated backgrounds.
+- **Backups & keystore management** — JSON settings import/export (excluding auth credentials) and signing keystore import/export.
+- **Built-in file picker & storage manager** — manage saved original and patched APKs cleanly.
+- **Privacy & independence** — upstream Firebase Cloud Messaging / `google-services` is disabled in PatchBox; patching happens locally on your device.
 
-**Patch options** *(Simple mode: available in the Advanced tab; Expert mode: available on the patch selection screen)*
-- Custom app display name, launcher icon, and header logo per app, with built-in creators that generate every density variant for you
-- App theme colors (background color presets)
-- Hide Shorts app shortcut and widget (YouTube)
-- And more, depending on installed patch bundles
+> Step-by-step usage guides from upstream are available in [`docs/`](docs/README.md).
 
-**Patch sources**
-- Add any compatible patch bundle via GitHub URL or deep link
-- Per-source pre-release toggle to get early patch access
-- Automatic background update notifications (even when the app is closed)
-- Sort your app list and patch sources however you like (name, install date, and more), and group the sources into your own categories
+---
 
-**Installer**
-- Standard Android installer
-- Shizuku, Shizuku+ or Sui for installs with no confirmation dialog
-- Root installer with Magisk module support (mount-based, no data loss on update)
-- Play Store installer variants, so Google Play recognizes itself as the install source (with a warning about the trade-off - Play Store may then offer updates that would overwrite your patched build)
-- Any third-party installer apps detected on the system are also available as an option
-- Prompt-on-install option to choose per session
-- On rooted devices, Morphe asks whether you want a Root Mount install or a Standard install before patching starts, and adjusts the applied patches to match your choice
+## 🏗️ Building from Source
 
-**Appearance**
-- System / Light / Dark / Material You themes
-- Pure Black mode for OLED screens
-- Accent color selection
-- Animated backgrounds - pick one you like, or let Morphe shuffle them for you on each launch, daily, or every three days
-- App icon selection
+### Via GitHub Actions (Recommended)
 
-**Home screen**
-- Friendly time-of-day greeting when you open the app
-- Rearrange your app list into the order that suits you
-- Group your apps by patch source or your own categories
-- Hide apps you never patch, and bring them back whenever you like
-- Home cards for apps patched with universal patches, not just app-specific ones
-- Multi-select and bulk actions for cleaning up saved APKs and patch selections, and for
-  patching several apps in one queue
-- Launcher shortcuts for re-patching outdated apps, checking for updates, and jumping straight
-  into patching a recently patched app
-- Floating scroll-to-top button when your lists get long
-- A short guided tour after your first patch, so you know where everything lives
+Run **Actions → Build PatchBox APK** manually with:
 
-**Advanced**
-- Import/export your Morphe settings as JSON, with a Replace or Merge choice on import
-- Import/export your signing keystore
-- Manage saved original APKs and patched APKs
-- Manage saved patch selections per app
-- GitHub Personal Access Token support for higher API rate limits
-- Process runtime - run patching in a separate process for better stability, with configurable memory limit
-- Bytecode processing mode - controls how bytecode is processed during patching, affecting patching speed, memory usage, and output APK size
-- Built-in file picker as an alternative to the system one, with an option to show hidden files
-- Optional external trigger, so automation apps can queue a batch through an intent, gated by
-  a per-app confirmation
-- Export debug logs for troubleshooting
+- **`variant`**: `release` *(default — R8 minified, resource shrunk)* or `debug`
+- **`release_tag`** *(optional)*: publish the built APK straight to a GitHub Release (e.g., `v2.13.0-patchbox.2`)
+- **`existing_run_id`** *(optional)*: reuse an already-built APK artifact from a previous run instead of rebuilding
 
-## ❓ New to GitHub?
+### Locally
 
-If you ended up here but aren't sure what to do next - no worries. Here's the short version:
+Requirements:
+- JDK 17, JDK 21, and JDK 25 (see [`.github/actions/setup-build/action.yml`](.github/actions/setup-build/action.yml))
+- Android SDK (`platforms;android-37.1`, `build-tools;36.0.0`, NDK `28.2.13676358`)
+- Either a `GITHUB_TOKEN` with `read:packages` access for `app.morphe:morphe-patcher`, or a sibling checkout of [`MorpheApp/morphe-patcher`](https://github.com/MorpheApp/morphe-patcher) at tag `v2.9.2` (automatically picked up as a composite build by [`settings.gradle.kts`](settings.gradle.kts)).
 
-1. Go to the **[Releases page](https://github.com/MorpheApp/morphe-manager/releases/latest)**.
-2. Under **Assets**, tap the file ending in `.apk` to download it.
-3. Open the downloaded file on your Android device and tap **Install**.
-4. If Android asks you to allow installs from unknown sources, follow the prompt to enable it - this is required for any app not from the Play Store.
+```bash
+./gradlew :app:assembleRelease
+```
 
-That's it. Once Morphe is installed, everything else happens inside the app - the **[guides](docs/README.md)** above walk you through the first patch.
+---
 
-For FAQs and troubleshooting, visit **[morphe.software](https://morphe.software)** or join the community on **[Reddit](https://www.reddit.com/r/MorpheApp)**.
+## 🙏 Credits & Attribution
 
-## 📙 Contributing
+PatchBox is built on the work of these open-source projects and contributors:
 
-Thank you for considering contributing to Morphe.
-You can find the contribution guidelines [here](CONTRIBUTING.md).
+- **[Morphe Manager](https://github.com/MorpheApp/morphe-manager)** (`MorpheApp`) — core Android patcher application, UI architecture, batch patcher, installer integrations, and embedded JVM runtime. *(GPL-3.0 + Section 7)*
+- **[Aurora OSS — `gplayapi`](https://gitlab.com/AuroraOSS/gplayapi)** (v4.0.1) — Kotlin Google Play Store API library powering built-in anonymous and authenticated APK delivery. *(GPL-3.0-or-later)*
+- **[ReVanced Manager](https://github.com/ReVanced/revanced-manager)** & **[Universal ReVanced Manager (URV)](https://github.com/Jman-Github/Universal-ReVanced-Manager)** — upstream foundations acknowledged by Morphe Manager.
+- **Additional libraries:** [ARSCLib](https://github.com/REAndroid/ARSCLib), [libsu](https://github.com/topjohnwu/libsu), [Shizuku](https://github.com/RikkaApps/Shizuku-API), [Ktor](https://ktor.io/), [Koin](https://insert-koin.io/), [Coil](https://coil-kt.github.io/coil/), [Haze](https://github.com/chrisbanes/haze), and AndroidX / Jetpack Compose. Full dependency disclosures live in [`app/licenses/licenses.json`](app/licenses/licenses.json) and the in-app Licenses screen.
+- **Notification badge shapes:** Google Material Design Icons (`check_circle`, `error`) — Apache-2.0.
 
-## ❗ About
+---
 
-Morphe is built on the foundation of [ReVanced Manager](https://github.com/ReVanced/revanced-manager) and [URV](https://github.com/Jman-Github/Universal-ReVanced-Manager). All changes made by Morphe are documented in the Git history.
+## 📜 License & Trademark Compliance
 
-## 📜 License
+PatchBox is distributed under the **[GNU General Public License v3.0](LICENSE)** (with `gplayapi` under **GPL-3.0-or-later**). Complete upstream notices and modification disclosures are in **[`NOTICE`](NOTICE)**.
 
-Morphe is licensed under the [GNU General Public License v3.0](LICENSE), with additional conditions under GPLv3 Section 7:
+### Compliance with upstream terms
 
-- **Name & Branding Restrictions (7c & 7e):** Derivative works must use their own distinct branding. The **"Morphe"** name, logos, and trademarks may not be used for the branding or title of derivative works (e.g., names like *"Morphe Plus"*, *"Morphe Expanded"*, or *"Morphe UserXYZ"* are strictly prohibited).
+1. **Morphe GPLv3 Section 7c (Origin & Modification Marking):**
+   - PatchBox is clearly identified as a modified derivative work based on `MorpheApp/morphe-manager`.
+   - All changes are documented in [`NOTICE`](NOTICE) and preserved in this repository's Git history.
+2. **Morphe GPLv3 Section 7e (Name, Logo & Trademark Rights):**
+   - PatchBox does **not** use the "Morphe" name or any Morphe logos, wordmarks, or branding assets.
+   - All copyrighted `morphe-branding` vector/SVG files have been replaced with original PatchBox artwork (`assets/patchbox_logo.svg`, launcher icons, notification icons, and Compose wordmark).
+   - PatchBox uses its own package ID (`com.darsaliq.patchbox`) and is not affiliated with or endorsed by Morphe.
+3. **Aurora OSS `gplayapi` (GPL-3.0-or-later):**
+   - Credited in this README, [`NOTICE`](NOTICE), and [`app/licenses/licenses.json`](app/licenses/licenses.json).
+   - Source code of PatchBox remains publicly available under GPLv3.
+   - PatchBox does **not** use AuroraOSS's public token dispenser servers (anonymous mode uses `gplayapi` 4.x's native direct anonymous checkin).
+   - PatchBox is not affiliated with or endorsed by Aurora OSS.
+4. **Original Copyright Headers & Disclaimers:**
+   - All existing copyright and license headers in upstream source files are preserved.
+   - Software is provided **"AS IS"**, without warranty of any kind.
 
-See the [LICENSE](LICENSE) file for the full GPLv3 terms and the [NOTICE](NOTICE) file for full conditions of GPLv3 Section 7.
+---
+
+## ⚠️ Disclaimer
+
+PatchBox is provided for personal, educational, and interoperability use. You are responsible for complying with applicable laws and the terms of service of any app or platform you interact with. PatchBox does not host or redistribute copyrighted third-party APKs.

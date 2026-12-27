@@ -1,25 +1,27 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Copyright 2025 Morphe. This is copyrighted content, and not licensed under open source terms.
-     See https://github.com/MorpheApp/morphe-branding -->
-<!-- The mark in solid black, for a plain light background -->
+<!-- Original PatchBox dark monochrome launcher icon.
+     Licensed under GPL-3.0-or-later as part of PatchBox. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="512"
     android:viewportHeight="512">
     <group
-        android:scaleX="0.6"
-        android:scaleY="0.6"
-        android:translateX="102.4"
-        android:translateY="102.4">
+        android:scaleX="0.62"
+        android:scaleY="0.62"
+        android:translateX="97.28"
+        android:translateY="97.28">
         <path
-            android:fillColor="#111111"
-            android:pathData="M123,140c-21,0 -39,17 -40,38v192c1,21 19,38 40,38 21,0 39,-17 40,-38V178c-1,-21 -19,-38 -40,-38z" />
+            android:fillColor="#111827"
+            android:fillType="evenOdd"
+            android:pathData="M256,74 L406,160 L256,246 L106,160 Z M256,118 L198,151 L256,184 L314,151 Z" />
         <path
-            android:fillColor="#111111"
-            android:pathData="M349,285v85c1,21 19,38 40,38 21,0 39,-17 40,-38V182c-11,-14 -74,63 -80,103z" />
+            android:fillColor="#111827"
+            android:fillType="evenOdd"
+            android:pathData="M98,172 L248,258 L248,434 L98,348 Z M161,254 L161,280 L137,266 L137,290 L161,304 L161,330 L185,344 L185,318 L209,332 L209,308 L185,294 L185,268 Z" />
         <path
-            android:fillColor="#111111"
-            android:pathData="M127,108c-34,0 -44,25 -44,40v54c30,-33 75,27 80,33 28,32 44,87 93,89 48,-2 67,-56 93,-89 0,0 45,-74 80,-80 0,-28 -11,-47 -44,-47 -34,0 -58,50 -75,72 -17,22 -25,46 -54,46 -29,0 -38,-25 -54,-46 -17,-22 -41,-72 -75,-72z" />
+            android:fillColor="#111827"
+            android:fillType="evenOdd"
+            android:pathData="M414,172 L414,348 L264,434 L264,258 Z M339,246 L325,254 L325,300 L299,285 L299,303 L339,326 L379,303 L379,285 L353,300 L353,238 Z" />
     </group>
 </vector>

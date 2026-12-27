@@ -1,8 +1,26 @@
-Morphe NOTICE
+PatchBox NOTICE
+================
 
+PatchBox (https://github.com/darsaliq00/PatchBox) is a modified derivative work
+based on Morphe Manager (https://github.com/MorpheApp/morphe-manager).
+In compliance with GPLv3 Section 5a and Section 7c, PatchBox uses its own
+distinct name ("PatchBox"), Android application ID ("com.darsaliq.patchbox"),
+launcher icon, notification icon, and wordmark, and is not affiliated with or
+endorsed by Morphe or Aurora OSS.
+
+Summary of modifications in PatchBox (December 2026):
+- Rebranded app name, package ID, launcher icons, notification icons, and
+  in-app wordmark to PatchBox (all copyrighted Morphe branding assets replaced).
+- Added built-in Google Play APK downloader backed by Aurora OSS gplayapi 4.0.1
+  (anonymous checkin and optional Google account / AAS token sign-in).
+- Added direct HTTP / GitHub release APK downloader and in-app WebView fallback.
+- Added GitHub Actions workflow for building and publishing PatchBox APKs.
+- Disabled upstream Google Services / Firebase Cloud Messaging initialization.
+
+---
+
+Upstream Morphe NOTICE
 https://github.com/MorpheApp/morphe-manager
-
-=============
 
 Portions of this software are provided "AS IS" by the Morphe software project.
 Any express or implied warranties, including the implied warranties of
@@ -22,3 +40,14 @@ GPLv3 Section 7e: Declining Grant of Trademark Rights
 This License does not grant any rights or permission under trademark law
 to use the name "Morphe" or any of the Program's trade names, trademarks,
 service marks, or logos.
+
+---
+
+Third-Party Open Source Attributions
+- Aurora OSS gplayapi (https://gitlab.com/AuroraOSS/gplayapi) — GPL-3.0-or-later
+  Used as a library for Google Play Store metadata & APK delivery.
+- ReVanced Manager (https://github.com/ReVanced/revanced-manager) &
+  Universal ReVanced Manager (https://github.com/Jman-Github/Universal-ReVanced-Manager) —
+  upstream foundation acknowledged by Morphe Manager.
+- ARSCLib, libsu, Shizuku, Ktor, Jetpack Compose, and other dependencies are
+  listed in app/licenses/licenses.json and the in-app Licenses screen.

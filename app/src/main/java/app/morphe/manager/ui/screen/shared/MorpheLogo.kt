@@ -100,50 +100,62 @@ fun MorpheWordmark(
 ) {
     val touch = remember { WordmarkTouch() }
     val scope = rememberCoroutineScope()
-    // Both halves share one viewport, so laid over each other they line up as the one mark
-    Box(
+    androidx.compose.foundation.layout.Row(
         modifier = modifier
-            .aspectRatio(WORDMARK_ASPECT_RATIO)
-            // A touch gesture alone, so neither a remote nor a screen reader stops on the mark
             .pointerInput(touch) {
                 detectTapGestures { scope.launch { touch.play(origin = it.x / size.width) } }
-            }
+            },
+        verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+        horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(
+            androidx.compose.ui.unit.Dp(8f)
+        )
     ) {
-        Image(
-            painter = rememberPlatformPainter(R.drawable.ic_morphe_wordmark_letter),
-            contentDescription = null,
-            modifier = Modifier
-                .matchParentSize()
-                .touchWave(touch) { LetterSheen }
-        )
-        Image(
-            painter = rememberPlatformPainter(R.drawable.ic_morphe_wordmark_text),
-            contentDescription = null,
-            colorFilter = ColorFilter.tint(textColor),
-            modifier = Modifier
-                .matchParentSize()
-                .touchWave(touch, ::textWaveColor)
-        )
-        if (decoration != null) {
+        Box(modifier = Modifier.aspectRatio(1f)) {
             Image(
-                painter = rememberPlatformPainter(decoration.drawable),
+                painter = rememberPlatformPainter(R.drawable.ic_launcher_foreground),
                 contentDescription = null,
+                contentScale = ContentScale.Fit,
                 modifier = Modifier
                     .matchParentSize()
                     .graphicsLayer {
-                        transformOrigin = decoration.anchor
-                        translationY = touch.toss.value * size.height
-                        rotationZ = touch.swing.value
-                    }
-                    .layout { measurable, constraints ->
-                        val bleed = (constraints.maxHeight * WORDMARK_BLEED).roundToInt()
-                        val placeable = measurable.measure(
-                            Constraints.fixed(constraints.maxWidth + 2 * bleed, constraints.maxHeight + 2 * bleed)
-                        )
-                        layout(constraints.maxWidth, constraints.maxHeight) { placeable.place(-bleed, -bleed) }
+                        scaleX = 1.45f
+                        scaleY = 1.45f
                     }
             )
+            if (decoration != null) {
+                Image(
+                    painter = rememberPlatformPainter(decoration.drawable),
+                    contentDescription = null,
+                    modifier = Modifier
+                        .matchParentSize()
+                        .graphicsLayer {
+                            transformOrigin = decoration.anchor
+                            translationY = touch.toss.value * size.height
+                            rotationZ = touch.swing.value
+                        }
+                )
+            }
         }
+        androidx.compose.material3.Text(
+            text = androidx.compose.ui.text.buildAnnotatedString {
+                append("Patch")
+                pushStyle(
+                    androidx.compose.ui.text.SpanStyle(
+                        brush = Brush.linearGradient(
+                            colors = listOf(Color(0xFF4F46E5), Color(0xFF10B981))
+                        )
+                    )
+                )
+                append("Box")
+                pop()
+            },
+            style = MaterialTheme.typography.headlineSmall.copy(
+                fontWeight = androidx.compose.ui.text.font.FontWeight.ExtraBold,
+                letterSpacing = androidx.compose.ui.unit.TextUnit(-0.5f, androidx.compose.ui.unit.TextUnitType.Sp)
+            ),
+            color = textColor,
+            maxLines = 1
+        )
     }
 }
 
