@@ -5,19 +5,24 @@
 
 package app.morphe.manager.ui.screen.shared
 
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.LocalActivity
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.res.stringResource
 import app.morphe.manager.R
 import app.morphe.manager.domain.manager.PreferencesManager
+import app.morphe.manager.ui.viewmodel.MainViewModel
 import app.morphe.manager.util.AppCoroutineScope
 import app.morphe.manager.util.communityPatchesUrl
 import kotlinx.coroutines.launch
+import org.koin.androidx.compose.koinViewModel
 import org.koin.compose.koinInject
 
 /**
- * Opens the community patches website, or calls [onNoticeNeeded] for the caller to show
+ * Opens the community patches website inside PatchBox's in-app browser so add-source links can
+ * be intercepted directly, or calls [onNoticeNeeded] for the caller to show
  * [CommunityPatchesNoticeDialog] while the user has not yet agreed to it.
  *
  * @param search What the website is opened on, see [communityPatchesUrl]. Read when it is opened,
@@ -27,15 +32,23 @@ import org.koin.compose.koinInject
 fun rememberOpenCommunityPatches(search: String = "", onNoticeNeeded: () -> Unit): () -> Unit {
     val prefs: PreferencesManager = koinInject()
     val acknowledged by prefs.communityNoticeAcknowledged.getAsState()
-    val openUrl = rememberOpenUrl()
+    val mainViewModel: MainViewModel = koinViewModel(
+        viewModelStoreOwner = LocalActivity.current as ComponentActivity
+    )
     val currentSearch by rememberUpdatedState(search)
     val currentOnNoticeNeeded by rememberUpdatedState(onNoticeNeeded)
-    return { if (acknowledged) openUrl(communityPatchesUrl(currentSearch)) else currentOnNoticeNeeded() }
+    return {
+        if (acknowledged) {
+            mainViewModel.pendingCommunityBrowserUrl = communityPatchesUrl(currentSearch)
+        } else {
+            currentOnNoticeNeeded()
+        }
+    }
 }
 
 /**
- * Opens the community patches website, saying first that nothing it lists is reviewed by Morphe.
- * Agreeing to it once is enough, see [rememberOpenCommunityPatches].
+ * Opens the community patches website inside PatchBox's in-app browser, saying first that nothing
+ * it lists is reviewed by PatchBox. Agreeing to it once is enough, see [rememberOpenCommunityPatches].
  *
  * @param search What the website is opened on, see [communityPatchesUrl].
  */
@@ -43,7 +56,9 @@ fun rememberOpenCommunityPatches(search: String = "", onNoticeNeeded: () -> Unit
 fun DialogHostScope.CommunityPatchesNoticeDialog(onDismiss: () -> Unit, search: String = "") {
     val prefs: PreferencesManager = koinInject()
     val appScope: AppCoroutineScope = koinInject()
-    val openUrl = rememberOpenUrl()
+    val mainViewModel: MainViewModel = koinViewModel(
+        viewModelStoreOwner = LocalActivity.current as ComponentActivity
+    )
     ConfirmDialog(
         title = stringResource(R.string.sources_dialog_community_notice_title),
         message = stringResource(R.string.sources_dialog_community_notice_message),
@@ -54,7 +69,7 @@ fun DialogHostScope.CommunityPatchesNoticeDialog(onDismiss: () -> Unit, search: 
             // Written where the dialog leaving at once cannot cut it off
             appScope.launch { prefs.communityNoticeAcknowledged.update(true) }
             onDismiss()
-            openUrl(communityPatchesUrl(search))
+            mainViewModel.pendingCommunityBrowserUrl = communityPatchesUrl(search)
         }
     )
 }

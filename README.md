@@ -35,7 +35,7 @@ It patches compatible Android apps locally on your device and eliminates manual 
 2. **Direct HTTP & GitHub Releases** — fetches direct APK/archive links and ABI-matched GitHub release assets with live progress.
 3. **In-app WebView fallback** — opens fallback pages (APKMirror, Uptodown, APKCube, etc.) inside PatchBox, automatically intercepts the APK download (with cookies, `User-Agent`, and `Referer` preserved), and hands the file straight into verification and patching.
 
-PatchBox uses its own distinct **name**, **package ID** (`com.darsaliq.patchbox`), **launcher icon**, **notification icons**, and **wordmark**, so it installs cleanly side-by-side with official Morphe Manager.
+PatchBox uses its own distinct **name**, **package ID** (`com.msinfotech.patchbox`), **launcher icon**, **notification icons**, and **wordmark**, so it installs cleanly side-by-side with official Morphe Manager.
 
 ---
 
@@ -141,7 +141,7 @@ PatchBox is distributed under the **[GNU General Public License v3.0](LICENSE)**
 2. **Morphe GPLv3 Section 7e (Name, Logo & Trademark Rights):**
    - PatchBox does **not** use the "Morphe" name or any Morphe logos, wordmarks, or branding assets.
    - All copyrighted `morphe-branding` vector/SVG files have been replaced with original PatchBox artwork (`assets/patchbox_logo.svg`, launcher icons, notification icons, and Compose wordmark).
-   - PatchBox uses its own package ID (`com.darsaliq.patchbox`) and is not affiliated with or endorsed by Morphe.
+   - PatchBox uses its own package ID (`com.msinfotech.patchbox`) and is not affiliated with or endorsed by Morphe.
 3. **Aurora OSS `gplayapi` (GPL-3.0-or-later):**
    - Credited in this README, [`NOTICE`](NOTICE), and [`app/licenses/licenses.json`](app/licenses/licenses.json).
    - Source code of PatchBox remains publicly available under GPLv3.

@@ -733,7 +733,7 @@
     <string name="patcher_option_paths_rejected_title">無法使用修補選項檔案</string>
     <string name="patcher_option_paths_rejected_description">有一或多個修補選項指向的檔案不存在，或缺少修補所需的內容。請移除相關路徑後直接修補；或依照選項說明修正檔案，然後再試一次</string>
     <string name="patcher_option_paths_clear">移除路徑並繼續</string>
-    <string name="patcher_storage_permission_hint">提示：將檔案移至 /Android/data/com.darsaliq.patchbox/files/ - 不需要額外權限</string>
+    <string name="patcher_storage_permission_hint">提示：將檔案移至 /Android/data/com.msinfotech.patchbox/files/ - 不需要額外權限</string>
     <!-- Patcher Screen - Patcher Steps -->
     <string name="patcher_step_group_preparing">正在準備</string>
     <string name="patcher_step_load_patches">載入修補程式</string>

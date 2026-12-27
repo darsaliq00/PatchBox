@@ -733,7 +733,7 @@ Gỡ cài đặt sẽ xóa vĩnh viễn toàn bộ dữ liệu ứng dụng"</st
     <string name="patcher_option_paths_rejected_title">Không thể sử dụng các tệp tùy chọn bản vá</string>
     <string name="patcher_option_paths_rejected_description">Một hoặc nhiều tùy chọn bản vá trỏ đến các tệp bị thiếu hoặc không có nội dung mà bản vá yêu cầu. Hãy xóa các đường dẫn để vá mà không cần chúng, hoặc sửa các tệp theo hướng dẫn của tùy chọn và thử lại</string>
     <string name="patcher_option_paths_clear">Xóa các đường dẫn và tiếp tục</string>
-    <string name="patcher_storage_permission_hint">Gợi ý: Di chuyển tệp sang /Android/data/com.darsaliq.patchbox/files/ - sẽ không cần cấp thêm quyền truy cập</string>
+    <string name="patcher_storage_permission_hint">Gợi ý: Di chuyển tệp sang /Android/data/com.msinfotech.patchbox/files/ - sẽ không cần cấp thêm quyền truy cập</string>
     <!-- Patcher Screen - Patcher Steps -->
     <string name="patcher_step_group_preparing">Đang chuẩn bị</string>
     <string name="patcher_step_load_patches">Đang tải bản vá</string>

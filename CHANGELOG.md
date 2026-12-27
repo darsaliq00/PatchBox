@@ -1,3 +1,11 @@
+## [2.13.0-patchbox.4](https://github.com/darsaliq00/PatchBox/releases/tag/v2.13.0-patchbox.4) (2026-12-27)
+
+### Features
+
+* **Auto-Add Third-Party Sources:** Opened community patch directories inside PatchBox's in-app WebView and intercepted both `https://morphe.software/add-source` and explicit-package `intent://` links so third-party repos open directly in PatchBox's Add Source dialog.
+* **Share Sheet Support:** Added `text/plain` share handling so `add-source` and GitHub/GitLab/Codeberg repository links shared from other apps can be added directly into PatchBox.
+* **Package Name:** Changed Android application ID to `com.msinfotech.patchbox`.
+
 ## [2.13.0-patchbox.3](https://github.com/darsaliq00/PatchBox/releases/tag/v2.13.0-patchbox.3) (2026-12-27)
 
 ### Features

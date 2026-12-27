@@ -264,7 +264,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.darsaliq.patchbox"
+        applicationId = "com.msinfotech.patchbox"
         minSdk = 26
 
         versionName = version.toString()

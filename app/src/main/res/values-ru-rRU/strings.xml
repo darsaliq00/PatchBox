@@ -733,7 +733,7 @@
     <string name="patcher_option_paths_rejected_title">Файлы параметров патча нельзя использовать</string>
     <string name="patcher_option_paths_rejected_description">Один или несколько параметров патча указывают на файлы, которые отсутствуют или не содержат того, что требует патч. Удалите эти пути, чтобы патчить без них, либо исправьте файлы по инструкции к параметру и попробуйте снова</string>
     <string name="patcher_option_paths_clear">Удалить пути и продолжить</string>
-    <string name="patcher_storage_permission_hint">Совет: переместите файлы в /Android/data/com.darsaliq.patchbox/files/ - дополнительные разрешения не требуются</string>
+    <string name="patcher_storage_permission_hint">Совет: переместите файлы в /Android/data/com.msinfotech.patchbox/files/ - дополнительные разрешения не требуются</string>
     <!-- Patcher Screen - Patcher Steps -->
     <string name="patcher_step_group_preparing">Подготовка</string>
     <string name="patcher_step_load_patches">Загрузка патчей</string>

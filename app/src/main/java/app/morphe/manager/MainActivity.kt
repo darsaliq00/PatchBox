@@ -327,7 +327,16 @@ class MainActivity : ComponentActivity() {
                 @Suppress("DEPRECATION")
                 intent.getParcelableExtra(Intent.EXTRA_STREAM)
             }
-            uri?.let { vm.pendingIncomingFile = MainViewModel.IncomingFile(it, shared = true) }
+            if (uri != null) {
+                vm.pendingIncomingFile = MainViewModel.IncomingFile(uri, shared = true)
+            } else {
+                val sharedText = intent.getStringExtra(Intent.EXTRA_TEXT)
+                if (!sharedText.isNullOrBlank()) {
+                    MainViewModel.parseAddSourceLink(sharedText, allowDirectRepoUrl = true)?.let {
+                        vm.pendingDeepLinkSource = it
+                    }
+                }
+            }
             return
         }
 
@@ -339,22 +348,9 @@ class MainActivity : ComponentActivity() {
             return
         }
 
-        val isAddSource = data.scheme == "https" &&
-                data.host == MORPHE_WEBSITE_HOST &&
-                data.path?.startsWith(ADD_SOURCE_PATH) == true
-        if (!isAddSource) return
-
-        fun param(key: String) = data.getQueryParameter(key)?.takeIf { it.isNotBlank() }
-
-        // The website names the host by the same key the manager builds these links with
-        val url = CodeHost.entries.firstNotNullOfOrNull { host ->
-            param(host.key)?.let { "https://${host.host}/$it" }
-        } ?: return
-        vm.pendingDeepLinkSource = MainViewModel.DeepLinkSource(
-            url = url,
-            name = param("name"),
-            scope = SourceScope.fromLink(app = param("app"), appName = param("appName"))
-        )
+        MainViewModel.parseAddSourceUri(data)?.let {
+            vm.pendingDeepLinkSource = it
+        }
     }
 
     companion object {
@@ -432,6 +428,28 @@ private fun MorpheManager(vm: MainViewModel) {
             homeViewModel.handleDeepLinkAddSource(source)
             vm.pendingDeepLinkSource = null
         }
+    }
+
+    // In-app browser for community patch directories: intercepts morphe.software/add-source
+    // and explicit-package intent:// links so they add directly into PatchBox
+    vm.pendingCommunityBrowserUrl?.let { browserUrl ->
+        var intercepted by remember(browserUrl) { mutableStateOf(false) }
+        InAppWebViewDialog(
+            initialUrl = browserUrl,
+            fallbackFileName = "",
+            defaultTitle = stringResource(R.string.sources_dialog_community),
+            onInterceptUrl = { target ->
+                val source = MainViewModel.parseAddSourceLink(target) ?: return@InAppWebViewDialog false
+                if (!intercepted) {
+                    intercepted = true
+                    vm.pendingCommunityBrowserUrl = null
+                    vm.pendingDeepLinkSource = source
+                }
+                true
+            },
+            onFileDownloaded = {},
+            onDismiss = { vm.pendingCommunityBrowserUrl = null }
+        )
     }
 
     // File opened with or shared to the app

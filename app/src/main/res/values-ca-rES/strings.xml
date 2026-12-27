@@ -733,7 +733,7 @@ Desinstal·lar-la esborrarà permanentment totes les dades de l'aplicació"</str
     <string name="patcher_option_paths_rejected_title">No es poden utilitzar els fitxers d\'opcions del patx</string>
     <string name="patcher_option_paths_rejected_description">Una o més opcions del patx apunten a fitxers que falten o que no tenen el que el patx demana. Elimina les rutes per patxar sense ells, o corregeix els fitxers segons les instruccions de l\'opció i torna-ho a intentar</string>
     <string name="patcher_option_paths_clear">Elimina els camins i continua</string>
-    <string name="patcher_storage_permission_hint">Consell: Moveu els fitxers a /Android/data/com.darsaliq.patchbox/files/ - no calen permisos addicionals</string>
+    <string name="patcher_storage_permission_hint">Consell: Moveu els fitxers a /Android/data/com.msinfotech.patchbox/files/ - no calen permisos addicionals</string>
     <!-- Patcher Screen - Patcher Steps -->
     <string name="patcher_step_group_preparing">Preparant</string>
     <string name="patcher_step_load_patches">Carregant pedaços</string>

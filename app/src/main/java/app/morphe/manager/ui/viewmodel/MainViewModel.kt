@@ -5,6 +5,7 @@
 
 package app.morphe.manager.ui.viewmodel
 
+import android.content.Intent
 import android.net.Uri
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -16,6 +17,10 @@ import app.morphe.manager.domain.batch.BatchPlanResolver
 import app.morphe.manager.domain.batch.BatchTarget
 import app.morphe.manager.domain.manager.PreferencesManager
 import app.morphe.manager.ui.model.SourceScope
+import app.morphe.manager.util.ADD_SOURCE_PATH
+import app.morphe.manager.util.CodeHost
+import app.morphe.manager.util.MORPHE_WEBSITE_HOST
+import app.morphe.manager.util.SourceUrl
 import kotlinx.coroutines.launch
 
 class MainViewModel(
@@ -49,6 +54,12 @@ class MainViewModel(
      * shows a confirmation dialog, then resets the flag to null.
      */
     var pendingDeepLinkSource: DeepLinkSource? by mutableStateOf(null)
+
+    /**
+     * Community patches directory URL to show inside PatchBox's in-app WebView so add-source
+     * deep links (including explicit-package `intent://` links) can be intercepted directly.
+     */
+    var pendingCommunityBrowserUrl: String? by mutableStateOf(null)
 
     /**
      * A file opened with Morphe or shared to it, set by [app.morphe.manager.MainActivity.handleDeepLinkIntent]
@@ -205,4 +216,77 @@ class MainViewModel(
         val targets: List<BatchTarget>,
         val callerPackage: String?
     )
+
+    companion object {
+        private val URL_IN_TEXT = Regex("""(?:intent|https?)://\S+""", RegexOption.IGNORE_CASE)
+
+        /**
+         * Parses an add-source [Uri] such as
+         * `https://morphe.software/add-source?<host>=owner/repo(&name=...)(&app=...&appName=...)`
+         * or a stripped `intent://` URI targeting `add-source`.
+         */
+        fun parseAddSourceUri(uri: Uri): DeepLinkSource? {
+            val scheme = uri.scheme?.lowercase() ?: return null
+            if (scheme != "https" && scheme != "http" && scheme != "patchbox") return null
+            val host = uri.host?.lowercase()
+            val path = uri.path.orEmpty()
+            val isAddSourcePath = path.startsWith(ADD_SOURCE_PATH)
+            val isKnownAddSource =
+                (host == MORPHE_WEBSITE_HOST && isAddSourcePath) ||
+                    host == "add-source" ||
+                    isAddSourcePath
+            if (!isKnownAddSource) return null
+
+            fun param(key: String) = uri.getQueryParameter(key)?.takeIf { it.isNotBlank() }
+
+            val url = CodeHost.entries.firstNotNullOfOrNull { codeHost ->
+                param(codeHost.key)?.removePrefix("/")?.takeIf { it.isNotBlank() }?.let {
+                    "https://${codeHost.host}/$it"
+                }
+            } ?: return null
+
+            return DeepLinkSource(
+                url = url,
+                name = param("name"),
+                scope = SourceScope.fromLink(app = param("app"), appName = param("appName"))
+            )
+        }
+
+        /**
+         * Parses an `https://morphe.software/add-source?...` URL, an explicit-package `intent://`
+         * link (ignoring `package=app.morphe.manager`), or — when [allowDirectRepoUrl] is true —
+         * a plain repository URL shared from another app.
+         */
+        fun parseAddSourceLink(raw: String, allowDirectRepoUrl: Boolean = false): DeepLinkSource? {
+            val trimmed = raw.trim()
+            if (trimmed.isEmpty()) return null
+
+            // 1. Direct intent:// parsing (handles explicit-package intents fired by websites)
+            if (trimmed.startsWith("intent://", ignoreCase = true)) {
+                val parsed = runCatching { Intent.parseUri(trimmed, Intent.URI_INTENT_SCHEME) }.getOrNull()
+                if (parsed != null) {
+                    parsed.data?.let(::parseAddSourceUri)?.let { return it }
+                    parsed.getStringExtra("browser_fallback_url")?.let { fallback ->
+                        parseAddSourceLink(fallback, allowDirectRepoUrl = false)?.let { return it }
+                    }
+                }
+            }
+
+            // 2. Direct URI parsing
+            runCatching { Uri.parse(trimmed) }.getOrNull()?.let(::parseAddSourceUri)?.let { return it }
+
+            // 3. Extract the first URL from shared text if present
+            if (allowDirectRepoUrl) {
+                val candidate = URL_IN_TEXT.find(trimmed)?.value?.trimEnd('.', ',', ')', ';') ?: trimmed
+                if (candidate != trimmed) {
+                    parseAddSourceLink(candidate, allowDirectRepoUrl = false)?.let { return it }
+                }
+                SourceUrl.parse(candidate)?.repositoryUrl?.let { repoUrl ->
+                    return DeepLinkSource(url = repoUrl, name = null)
+                }
+            }
+
+            return null
+        }
+    }
 }

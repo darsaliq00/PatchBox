@@ -733,7 +733,7 @@ Rakenduse eemaldamine kustutab kõik rakenduse andmed jäädavalt"</string>
     <string name="patcher_option_paths_rejected_title">Paikamisvalikute faile ei saa kasutada</string>
     <string name="patcher_option_paths_rejected_description">Üks või mitu paikamisvalikut viitab failidele, mida ei ole või millel pole paiga poolt nõutavaid elemente. Eemalda teed, et paigata ilma nendeta, või paranda failid vastavalt valiku juhistele ja proovi uuesti</string>
     <string name="patcher_option_paths_clear">Eemalda teed ja jätka</string>
-    <string name="patcher_storage_permission_hint">Nõuanne: Liiguta failid kataloogi /Android/data/com.darsaliq.patchbox/files/ - lisalubasid ei vaja</string>
+    <string name="patcher_storage_permission_hint">Nõuanne: Liiguta failid kataloogi /Android/data/com.msinfotech.patchbox/files/ - lisalubasid ei vaja</string>
     <!-- Patcher Screen - Patcher Steps -->
     <string name="patcher_step_group_preparing">Ettevalmistamine</string>
     <string name="patcher_step_load_patches">Laaditakse paiku</string>

@@ -733,7 +733,7 @@ Jêbirin dê hemû daneyên appê bi domdarî jê bibe"</string>
     <string name="patcher_option_paths_rejected_title">Dosyên veçarkirina opsiyonan nabe bikaranîn</string>
     <string name="patcher_option_paths_rejected_description">Yek an zêdetir ji opsiyonên veçarkirinê berev dosyeyên winda ne yan jî tiştê ku veçarkirin daxwaz dike lê nîn e. Rêyên veçarkirinê bêyî wan jêbibe, yan jî dosyeyan wekî ku di naverên opsiyonan de hatî ravekirin çareser bike û careke din biceribîne</string>
     <string name="patcher_option_paths_clear">Rêyan jê bike û berdewam bike.</string>
-    <string name="patcher_storage_permission_hint">Şîret: Pelan veguhezîne /Android/data/com.darsaliq.patchbox/files/ - destûrên zêde ji bo vê ne pêwîst e.</string>
+    <string name="patcher_storage_permission_hint">Şîret: Pelan veguhezîne /Android/data/com.msinfotech.patchbox/files/ - destûrên zêde ji bo vê ne pêwîst e.</string>
     <!-- Patcher Screen - Patcher Steps -->
     <string name="patcher_step_group_preparing">Amadekirin</string>
     <string name="patcher_step_load_patches">Barkirina patchan</string>

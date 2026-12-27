@@ -58,6 +58,8 @@ fun InAppWebViewDialog(
     fallbackFileName: String,
     onFileDownloaded: (Uri) -> Unit,
     onDismiss: () -> Unit,
+    defaultTitle: String? = null,
+    onInterceptUrl: ((String) -> Boolean)? = null,
     downloader: DirectApkDownloader = koinInject(),
     filesystem: Filesystem = koinInject()
 ) {
@@ -184,6 +186,7 @@ fun InAppWebViewDialog(
                             ) {
                                 Text(
                                     text = pageTitle?.takeIf { it.isNotBlank() }
+                                        ?: defaultTitle
                                         ?: stringResource(R.string.webview_download_title),
                                     style = MaterialTheme.typography.titleSmall,
                                     maxLines = 1,
@@ -287,6 +290,10 @@ fun InAppWebViewDialog(
                                 }
                                 webViewClient = object : WebViewClient() {
                                     override fun onPageStarted(view: WebView?, url: String?, favicon: Bitmap?) {
+                                        if (!url.isNullOrBlank() && onInterceptUrl?.invoke(url) == true) {
+                                            view?.stopLoading()
+                                            return
+                                        }
                                         isLoadingPage = true
                                         if (!url.isNullOrBlank()) currentUrl = url
                                     }
@@ -301,6 +308,7 @@ fun InAppWebViewDialog(
                                         request: WebResourceRequest?
                                     ): Boolean {
                                         val target = request?.url?.toString() ?: return false
+                                        if (onInterceptUrl?.invoke(target) == true) return true
                                         // Keep http/https inside the WebView; ignore external app intents
                                         return !(target.startsWith("http://") || target.startsWith("https://"))
                                     }

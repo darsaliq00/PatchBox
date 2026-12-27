@@ -733,7 +733,7 @@ A desinstalação apagará permanentemente todos os dados do aplicativo"</string
     <string name="patcher_option_paths_rejected_title">Arquivos de opção de modificação não podem ser usados</string>
     <string name="patcher_option_paths_rejected_description">Uma ou mais opções de modificação apontam para arquivos que estão faltando ou não possuem o que a modificação solicita. Remova os caminhos para modificar sem eles, ou corrija os arquivos conforme as instruções da opção e tente novamente</string>
     <string name="patcher_option_paths_clear">Remova os caminhos e continue</string>
-    <string name="patcher_storage_permission_hint">Dica: Mova os arquivos para /Android/data/com.darsaliq.patchbox/files/ - sem permissão extra necessária</string>
+    <string name="patcher_storage_permission_hint">Dica: Mova os arquivos para /Android/data/com.msinfotech.patchbox/files/ - sem permissão extra necessária</string>
     <!-- Patcher Screen - Patcher Steps -->
     <string name="patcher_step_group_preparing">Preparando</string>
     <string name="patcher_step_load_patches">Carregando modificações</string>

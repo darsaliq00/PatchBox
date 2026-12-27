@@ -733,7 +733,7 @@
     <string name="patcher_option_paths_rejected_title">Датотеке опција закрпе се не могу користити</string>
     <string name="patcher_option_paths_rejected_description">Једна или више опција закрпе указују на датотеке које недостају или немају оно што закрпа захтева. Уклоните путање да бисте закрпили без њих, или поправите датотеке као што је описано у упутствима за опције и покушајте поново</string>
     <string name="patcher_option_paths_clear">Уклоните путање и наставите.</string>
-    <string name="patcher_storage_permission_hint">Савет: Преместите датотеке у /Android/data/com.darsaliq.patchbox/files/ - није потребна додатна дозвола</string>
+    <string name="patcher_storage_permission_hint">Савет: Преместите датотеке у /Android/data/com.msinfotech.patchbox/files/ - није потребна додатна дозвола</string>
     <!-- Patcher Screen - Patcher Steps -->
     <string name="patcher_step_group_preparing">Припрема</string>
     <string name="patcher_step_load_patches">Учитавање закрпа</string>
