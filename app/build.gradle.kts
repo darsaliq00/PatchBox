@@ -9,7 +9,6 @@ plugins {
     alias(libs.plugins.kotlin.parcelize)
     alias(libs.plugins.compose.compiler)
     alias(libs.plugins.devtools)
-    alias(libs.plugins.google.services)
     alias(libs.plugins.licensee)
     signing
 }
@@ -265,7 +264,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "app.morphe.manager"
+        applicationId = "com.darsaliq.patchbox"
         minSdk = 26
 
         versionName = version.toString()

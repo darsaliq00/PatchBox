@@ -1557,7 +1557,7 @@ Details: %2$s"</string>
     <string name="easter_egg_pill_blue_toast_again">Unplugged. The way back is where it always was</string>
 
     <!-- Shared strings -->
-    <string name="app_name" translatable="false">Morphe</string>
+    <string name="app_name" translatable="false">PatchBox</string>
     <string name="select_file">Select file</string>
     <string name="select_files">Select files</string>
     <!-- Label of a footer button beside "Close". Keep it short, a longer one moves the buttons onto two rows -->
@@ -1789,7 +1789,7 @@ Details: %2$s"</string>
     <string name="play_store_enabled_title">Download from Google Play first</string>
     <string name="play_store_enabled_desc">Fetch the exact supported build directly via Aurora gplayapi before falling back to links</string>
     <string name="play_store_auto_webview_title">In-app browser fallback</string>
-    <string name="play_store_auto_webview_desc">Open fallback download pages inside Morphe and capture the APK automatically</string>
+    <string name="play_store_auto_webview_desc">Open fallback download pages inside PatchBox and capture the APK automatically</string>
     <string name="play_store_mode_anonymous">Anonymous mode</string>
     <string name="play_store_mode_anonymous_desc">Direct anonymous Play checkin with no account or token dispenser required</string>
     <string name="play_store_mode_account">Google account</string>
@@ -1820,7 +1820,7 @@ Details: %2$s"</string>
     <string name="auto_download_open_external_browser">Open in browser</string>
     <string name="auto_download_try_again">Try again</string>
     <string name="auto_download_resolving_fallback">Finding fallback download link…</string>
-    <string name="auto_download_fallback_ready">Could not download directly. Open the fallback page inside Morphe to capture the APK automatically.</string>
+    <string name="auto_download_fallback_ready">Could not download directly. Open the fallback page inside PatchBox to capture the APK automatically.</string>
     <string name="webview_download_title">In-app downloader</string>
     <string name="webview_download_capturing">Capturing APK download…</string>
 </resources>

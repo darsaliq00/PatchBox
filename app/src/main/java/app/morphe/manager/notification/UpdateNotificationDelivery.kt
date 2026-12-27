@@ -84,7 +84,7 @@ class UpdateNotificationDelivery(
     }
 
     private fun syncTopics(enabled: Boolean, managerPrereleases: Boolean, patchesPrereleases: Boolean) {
-        val messaging = FirebaseMessaging.getInstance()
+        val messaging = runCatching { FirebaseMessaging.getInstance() }.getOrNull() ?: return
 
         if (!enabled) {
             FcmTopics.all.forEach { messaging.syncTopic(it, subscribe = false) }
