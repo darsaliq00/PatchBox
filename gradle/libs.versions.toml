@@ -12,6 +12,7 @@ dev-tools-gradle-plugin = "2.3.12"
 documentfile = "1.1.0"
 firebase-bom = "35.3.0"
 google-services = "4.6.0"
+gplayapi = "4.0.1"
 haze = "2.3.0"
 hidden-api-stub = "4.4.0"
 hiddenapibypass = "6.2"
@@ -100,6 +101,9 @@ hidden-api-bypass = { group = "org.lsposed.hiddenapibypass", name = "hiddenapiby
 
 # LibSU
 libsu-core = { group = "com.github.topjohnwu.libsu", name = "core", version.ref = "libsu" }
+
+# Google Play API (Aurora OSS gplayapi)
+gplayapi = { group = "com.gitlab.AuroraOSS", name = "gplayapi", version.ref = "gplayapi" }
 
 # Reorderable lists
 reorderable = { module = "sh.calvin.reorderable:reorderable", version.ref = "reorderable" }

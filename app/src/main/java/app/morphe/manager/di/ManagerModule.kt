@@ -30,6 +30,8 @@ import app.morphe.manager.domain.installer.RootInstaller
 import app.morphe.manager.domain.installer.SessionInstaller
 import app.morphe.manager.domain.links.AppLinksManager
 import app.morphe.manager.domain.manager.*
+import app.morphe.manager.domain.play.DirectApkDownloader
+import app.morphe.manager.domain.play.PlayStoreService
 import app.morphe.manager.domain.repository.PatchBundleRepository
 import app.morphe.manager.domain.selection.RunPlanner
 import app.morphe.manager.domain.selection.SavedPatchConfiguration
@@ -64,6 +66,8 @@ val managerModule = module {
     singleOf(::UpdateNotifications)
     singleOf(::UpdateNotificationDelivery)
     singleOf(::DownloadUrlResolver)
+    singleOf(::PlayStoreService)
+    singleOf(::DirectApkDownloader)
     singleOf(::AppVersionCatalog)
     singleOf(::LocalApkSources)
     singleOf(::DownloadedApkFinder)

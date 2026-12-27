@@ -87,6 +87,7 @@ fun FilesSection(
         icon = MaterialSymbols.Rounded.Folder
     ) {
         SettingsGroup {
+            SubpageItem(SettingsSubpage.PLAY_STORE, onOpenSubpage)
             OriginalApkItems(settingsViewModel, tour, onOpenSubpage)
             SubpageItem(SettingsSubpage.STORAGE, onOpenSubpage)
         }

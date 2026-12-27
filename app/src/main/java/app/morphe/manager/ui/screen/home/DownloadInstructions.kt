@@ -225,6 +225,8 @@ internal fun DialogHostScope.DownloadInstructionsDialog(
     onDismiss: () -> Unit,
     onOpenApkDownloadHelper: (() -> Unit)? = null,
     onTrustApkDownloadHelpers: (() -> Unit)? = null,
+    onAutoDownload: (() -> Unit)? = null,
+    onOpenInAppBrowser: ((String) -> Unit)? = null,
     onContinue: (handOff: (String) -> Boolean) -> Unit
 ) {
     val uriHandler = LocalUriHandler.current
@@ -246,6 +248,8 @@ internal fun DialogHostScope.DownloadInstructionsDialog(
     // helper actions at once, and a dialog that drops one mid-exit reads as a glitch
     val offersHelper = latchedOnce(onOpenApkDownloadHelper != null)
     val offersTrust = latchedOnce(onTrustApkDownloadHelpers != null)
+    val offersAutoDownload = latchedOnce(onAutoDownload != null)
+    val offersInAppBrowser = latchedOnce(onOpenInAppBrowser != null)
 
     val continueText = stringResource(
         R.string.home_download_instructions_continue_to,
@@ -279,6 +283,21 @@ internal fun DialogHostScope.DownloadInstructionsDialog(
         footer = {
             AppDialogActions(
                 actions = listOfNotNull(
+                    if (offersAutoDownload) {
+                        DialogAction(
+                            text = stringResource(R.string.auto_download_button),
+                            onClick = { onAutoDownload?.invoke() },
+                            icon = MaterialSymbols.Rounded.Cloud_download
+                        )
+                    } else null,
+                    if (offersInAppBrowser) {
+                        DialogAction(
+                            text = stringResource(R.string.auto_download_open_in_app_browser),
+                            onClick = { downloadUrl?.let { onOpenInAppBrowser?.invoke(it) } },
+                            icon = MaterialSymbols.Rounded.Public,
+                            enabled = !resolving && downloadUrl != null
+                        )
+                    } else null,
                     DialogAction(
                         text = continueText,
                         onClick = openLink,

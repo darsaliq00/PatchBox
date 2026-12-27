@@ -1,4 +1,4 @@
-﻿<resources>
+<resources>
     <!-- Home Screen -->
     <string name="home_other_apps">Other apps</string>
     <string name="home_other_apps_action">Select other apps</string>
@@ -1782,4 +1782,45 @@ Details: %2$s"</string>
     <string name="tour_prompt_confirm">Show me around</string>
     <string name="onboarding_restart_title">Feature tour</string>
     <string name="onboarding_restart_desc">A guided tour of key features</string>
+
+    <!-- Built-in Google Play APK downloader & in-app WebView fallback -->
+    <string name="play_store_settings_title">Built-in APK downloader</string>
+    <string name="play_store_settings_summary">Google Play (anonymous or account) and in-app browser fallback</string>
+    <string name="play_store_enabled_title">Download from Google Play first</string>
+    <string name="play_store_enabled_desc">Fetch the exact supported build directly via Aurora gplayapi before falling back to links</string>
+    <string name="play_store_auto_webview_title">In-app browser fallback</string>
+    <string name="play_store_auto_webview_desc">Open fallback download pages inside Morphe and capture the APK automatically</string>
+    <string name="play_store_mode_anonymous">Anonymous mode</string>
+    <string name="play_store_mode_anonymous_desc">Direct anonymous Play checkin with no account or token dispenser required</string>
+    <string name="play_store_mode_account">Google account</string>
+    <string name="play_store_mode_account_desc">Sign in with a Google account (throwaway account recommended)</string>
+    <string name="play_store_signed_in_as">Signed in as %s</string>
+    <string name="play_store_sign_in_google">Sign in with Google</string>
+    <string name="play_store_switch_account">Switch Google account</string>
+    <string name="play_store_sign_in_google_desc">Uses Google embedded sign-in inside the app</string>
+    <string name="play_store_google_login_title">Google Play sign-in</string>
+    <string name="play_store_confirm_email_title">Confirm account email</string>
+    <string name="play_store_confirm_email_desc">Sign-in succeeded! Enter the email address for this Google account to finish connecting.</string>
+    <string name="play_store_email_label">Google email</string>
+    <string name="play_store_aas_login_title">Sign in with AAS token</string>
+    <string name="play_store_aas_login_short_desc">Advanced: paste an existing aas_et/… token</string>
+    <string name="play_store_aas_login_desc">Enter your Google email and long-lived AAS token to connect without opening the login page.</string>
+    <string name="play_store_aas_token_label">AAS token</string>
+    <string name="play_store_sign_in">Sign in</string>
+    <string name="play_store_sign_out">Sign out</string>
+    <string name="play_store_verify_session">Test connection</string>
+    <string name="play_store_verify_session_desc">Verify anonymous checkin or validate your saved Google session</string>
+    <string name="play_store_device_profile_title">Device profile</string>
+    <string name="play_store_device_profile_desc">Choose which Android device profile Google Play serves builds for (TV apps automatically use a TV profile).</string>
+    <string name="play_store_footer_warning">If you use a Google account, use a throwaway account instead of your main one. Google may flag accounts used with unofficial Play clients. Auth tokens stay on this device and are never included in backups.</string>
+
+    <string name="auto_download_title">Downloading APK</string>
+    <string name="auto_download_button">Download automatically</string>
+    <string name="auto_download_open_in_app_browser">Open in-app browser</string>
+    <string name="auto_download_open_external_browser">Open in browser</string>
+    <string name="auto_download_try_again">Try again</string>
+    <string name="auto_download_resolving_fallback">Finding fallback download link…</string>
+    <string name="auto_download_fallback_ready">Could not download directly. Open the fallback page inside Morphe to capture the APK automatically.</string>
+    <string name="webview_download_title">In-app downloader</string>
+    <string name="webview_download_capturing">Capturing APK download…</string>
 </resources>

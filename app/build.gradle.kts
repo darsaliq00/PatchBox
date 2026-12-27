@@ -86,6 +86,9 @@ dependencies {
     implementation(libs.ktor.content.negotiation)
     implementation(libs.ktor.serialization)
 
+    // Built-in Google Play APK downloader (Aurora OSS gplayapi)
+    implementation(libs.gplayapi)
+
     // Firebase Cloud Messaging
     implementation(platform(libs.firebase.bom))
     implementation(libs.firebase.messaging)
@@ -466,6 +469,7 @@ licensee {
     // JitPack builds come without a license, so these are listed by hand in licenses/licenses.json
     ignoreDependencies("com.github.MorpheApp", "ARSCLib") { because("Apache-2.0, listed by hand") }
     ignoreDependencies("com.github.topjohnwu.libsu", "core") { because("Apache-2.0, listed by hand") }
+    ignoreDependencies("com.gitlab.AuroraOSS", "gplayapi") { because("GPL-3.0-or-later, listed by hand") }
 }
 
 tasks {

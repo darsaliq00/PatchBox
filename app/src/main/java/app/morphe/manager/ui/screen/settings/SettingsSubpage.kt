@@ -61,6 +61,11 @@ enum class SettingsSubpage(
         R.string.settings_system_import_manager_settings_description,
         MaterialSymbols.Rounded.Settings
     ),
+    PLAY_STORE(
+        R.string.play_store_settings_title,
+        R.string.play_store_settings_summary,
+        MaterialSymbols.Rounded.Cloud_download
+    ),
     APK_DOWNLOAD_HELPERS(
         R.string.settings_system_apk_download_helper,
         R.string.settings_system_apk_download_helper_dialog_description,

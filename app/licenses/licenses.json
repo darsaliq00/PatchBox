@@ -28,6 +28,10 @@
       "name": "GNU General Public License v3.0 only",
       "url": "https://spdx.org/licenses/GPL-3.0-only.html"
     },
+    "GPL-3.0-or-later": {
+      "name": "GNU General Public License v3.0 or later",
+      "url": "https://spdx.org/licenses/GPL-3.0-or-later.html"
+    },
     "LLVM-exception": {
       "name": "LLVM Exception",
       "url": "https://spdx.org/licenses/LLVM-exception.html"
@@ -81,6 +85,11 @@
       "name": "libsu (core)",
       "website": "https://github.com/topjohnwu/libsu",
       "licenses": ["Apache-2.0"]
+    },
+    {
+      "name": "gplayapi",
+      "website": "https://gitlab.com/AuroraOSS/gplayapi",
+      "licenses": ["GPL-3.0-or-later"]
     }
   ]
 }

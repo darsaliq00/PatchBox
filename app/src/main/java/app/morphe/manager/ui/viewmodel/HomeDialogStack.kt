@@ -33,6 +33,7 @@ sealed interface HomeDialog {
     sealed interface ApkSource : HomeDialog
     data object ApkAvailability : ApkSource
     data object DownloadInstructions : ApkSource
+    data object AutoDownload : ApkSource
     data object FilePickerPrompt : ApkSource
     data object InstalledAppPicker : ApkSource
 

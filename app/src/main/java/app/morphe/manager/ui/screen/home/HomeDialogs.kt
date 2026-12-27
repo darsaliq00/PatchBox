@@ -202,10 +202,31 @@ private fun DialogHostScope.PatchFlowDialog(
             hiddenSourceCount = session.hiddenSources,
             onDismiss = flow::backFromApkSource,
             onHaveApk = storagePickerLauncher,
-            onNeedApk = { apkDownloadHelpers.showInstructions(flow::showDownloadInstructions) },
+            onNeedApk = flow::showAutoDownload,
             onUseSaved = flow::handleSavedApkSelection,
             onUseInstalled = flow::handleInstalledApkSelection
         )
+
+        // Built-in automatic APK downloader (Google Play -> direct link -> in-app WebView)
+        HomeDialog.AutoDownload -> {
+            session ?: return
+            val bundleMetadata by homeViewModel.bundleAppMetadataFlow.collectAsStateWithLifecycle()
+            val metadata = session.packageName?.let { bundleMetadata[it] }
+            val apkFileType = metadata?.apkFileType
+            val allowSplitArchive = !(apkFileType?.isApk == true && apkFileType.isRequired)
+
+            AutoApkDownloadDialog(
+                appName = session.appName,
+                packageName = session.packageName,
+                requestedVersion = session.requestedVersion,
+                compatible = session.compatibleVersions,
+                target = flow.downloadTarget(session),
+                allowSplitArchive = allowSplitArchive,
+                patchSources = { flow.downloadSourceHeaders(session) },
+                onApkDownloaded = flow::onAutoDownloadComplete,
+                onDismiss = flow::backFromApkSource
+            )
+        }
 
         // Dialog 2: Download instructions
         HomeDialog.DownloadInstructions -> {
@@ -227,6 +248,7 @@ private fun DialogHostScope.PatchFlowDialog(
                 onDismiss = flow::backFromApkSource,
                 onOpenApkDownloadHelper = apkDownloadHelpers.open,
                 onTrustApkDownloadHelpers = onTrustApkDownloadHelpers.takeIf { apkDownloadHelpers.hasUntrusted },
+                onAutoDownload = flow::showAutoDownload,
                 onContinue = flow::handleDownloadInstructionsContinue
             )
         }

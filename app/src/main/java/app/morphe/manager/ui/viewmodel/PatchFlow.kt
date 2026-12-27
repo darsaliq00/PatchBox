@@ -1250,7 +1250,7 @@ class PatchFlow(
      * The source version the APK is looked for at, which names the build and form factor the
      * patches need: the one picked, or else the first source that lists the requested version.
      */
-    private fun downloadTarget(current: PatchFlowSession): BundledAppTarget? {
+    internal fun downloadTarget(current: PatchFlowSession): BundledAppTarget? {
         val version = current.requestedVersion ?: return null
         current.selectedVersion?.takeIf { it.target.version == version }?.let { return it }
         return current.compatibleVersions.firstOrNull {
@@ -1308,6 +1308,23 @@ class PatchFlow(
         dialogs.open(HomeDialog.DownloadInstructions)
         resolveDownloadRedirect()
     }
+
+    /** Opens the built-in automatic APK downloader (Google Play -> direct link -> in-app WebView). */
+    fun showAutoDownload() {
+        dialogs.open(HomeDialog.AutoDownload)
+    }
+
+    /** Closes the automatic downloader and hands the downloaded file into the normal APK checks. */
+    fun onAutoDownloadComplete(uri: Uri) {
+        dialogs.close(HomeDialog.AutoDownload)
+        handleApkSelection(uri)
+    }
+
+    /** Patch source headers for [current], used when resolving a fallback download link. */
+    internal suspend fun downloadSourceHeaders(current: PatchFlowSession) =
+        current.packageName?.let { pkg ->
+            patchBundleRepository.patchSourceHeaders(pkg, downloadSourceUids(current))
+        }
 
     /**
      * Handle download instructions continue.

@@ -214,6 +214,16 @@ class PreferencesManager(
     /** Whether that queue also asks for APKs whose signature cannot be checked, with no warning shown for each. */
     val autoDownloadUnverifiableApkHelpers = booleanPreference("auto_download_unverifiable_apk_helpers", false)
 
+    // Built-in Google Play (Aurora/gplayapi) downloader & in-app WebView fallback.
+    // Never exported in settings backups since auth tokens and sessions belong to this device.
+    val playDownloadEnabled = booleanPreference("play_download_enabled", true)
+    val playAuthMode = enumPreference("play_auth_mode", PlayAuthMode.ANONYMOUS)
+    val playAccountEmail = stringPreference("play_account_email", "")
+    val playAasToken = stringPreference("play_aas_token", "")
+    val playSessionJson = stringPreference("play_session_json", "")
+    val playDeviceProfileId = stringPreference("play_device_profile_id", "px_9a")
+    val autoFallbackToWebView = booleanPreference("auto_fallback_to_webview", true)
+
     val lastFilePickerPath = stringPreference("last_file_picker_path", "")
     val filePickerSortMode = stringPreference("file_picker_sort_mode", "DATE_DESC")
     val filePickerShowHiddenFiles = booleanPreference("file_picker_show_hidden_files", false)

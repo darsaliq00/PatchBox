@@ -22,3 +22,8 @@
 # Only the entry point of the embedded JVM reads it, which ART never runs
 -dontwarn java.lang.management.**
 -dontwarn org.slf4j.**
+
+# gplayapi uses protobuf-javalite and kotlinx-serialization reflectively
+-keep class com.aurora.gplayapi.** { *; }
+-keep class com.google.protobuf.** { *; }
+-dontwarn com.aurora.gplayapi.**
