@@ -1,0 +1,51 @@
+name: Build fork APK
+
+on:
+  workflow_dispatch:
+    inputs:
+      variant:
+        description: Build variant (debug installs side-by-side with official Morphe)
+        required: true
+        default: debug
+        type: choice
+        options:
+          - debug
+          - release
+
+concurrency:
+  group: fork-apk-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  packages: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Set up the build
+        uses: ./.github/actions/setup-build
+
+      - name: Build APK
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          _JAVA_OPTIONS: "-Djava.awt.headless=true"
+        run: |
+          chmod +x ./gradlew
+          if [ "${{ inputs.variant }}" = "release" ]; then
+            ./gradlew :app:assembleRelease --stacktrace
+          else
+            ./gradlew :app:assembleDebug --stacktrace
+          fi
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v7
+        with:
+          name: morphe-manager-fork-${{ inputs.variant }}
+          archive: false
+          path: app/build/outputs/apk/${{ inputs.variant }}/*.apk
