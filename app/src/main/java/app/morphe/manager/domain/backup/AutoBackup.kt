@@ -202,12 +202,12 @@ class AutoBackup(
         /** Copies kept in the folder, enough to go back past a change that is regretted only later. */
         const val KEPT_COPIES = 5
 
-        private const val SETTINGS_FILE_NAME = "morphe_settings_backup.json"
+        private const val SETTINGS_FILE_NAME = "patchbox_settings_backup.json"
 
         /** What [FilenameUtils.timestamped] leaves of [SETTINGS_FILE_NAME] ahead of the timestamp. */
-        private const val SETTINGS_FILE_PREFIX = "morphe_settings_backup-"
+        private const val SETTINGS_FILE_PREFIX = "patchbox_settings_backup-"
 
-        private const val SIGNING_KEY_FILE_PREFIX = "morphe_signing_key-"
+        private const val SIGNING_KEY_FILE_PREFIX = "patchbox_signing_key-"
         private const val FOLDER_ACCESS = Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION
     }
 }

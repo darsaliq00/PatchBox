@@ -345,7 +345,7 @@ class ImportExportViewModel(
      * Filename for the all-selections export file.
      */
     fun getAllSelectionsExportFileName(): String =
-        FilenameUtils.timestamped("morphe_all_selections.json")
+        FilenameUtils.timestamped("patchbox_all_selections.json")
 
     /**
      * Import patch selections and options from a file.
@@ -525,11 +525,11 @@ class ImportExportViewModel(
     fun getPackageBundleDataExportFileName(packageName: String, bundleUid: Int, bundleName: String?): String {
         val bundle = bundleName?.let { FilenameUtils.sanitize(it).take(20) }?.ifEmpty { null } ?: "bundle_$bundleUid"
         val pkg = packageName.substringAfterLast('.').take(15)
-        return FilenameUtils.timestamped("morphe_${bundle}_${pkg}.json")
+        return FilenameUtils.timestamped("patchbox_${bundle}_${pkg}.json")
     }
 
     val debugLogFileName: String
-        get() = FilenameUtils.timestamped("morphe_logcat.log")
+        get() = FilenameUtils.timestamped("patchbox_logcat.log")
 
     /**
      * Writes the debug log content to [writer]. Returns the logcat exit code.
@@ -537,7 +537,7 @@ class ImportExportViewModel(
      * Shared by [exportDebugLogs].
      */
     private suspend fun writeDebugLogContent(writer: BufferedWriter): Int = withContext(Dispatchers.IO) {
-        writer.write("=== Morphe Manager Debug Log ===\n")
+        writer.write("=== PatchBox Debug Log ===\n")
         writer.write("Date       : ${LocalDateTime.now()}\n")
         writer.write("Version    : ${BuildConfig.VERSION_NAME}\n")
         writer.write("App mode   : ${if (Process.is64Bit()) "64-bit" else "32-bit"} (${app.processAbi() ?: "unknown ABI"})\n")

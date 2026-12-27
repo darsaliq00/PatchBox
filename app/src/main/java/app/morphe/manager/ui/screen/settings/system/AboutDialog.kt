@@ -124,12 +124,6 @@ fun DialogHostScope.AboutDialog(
                     color = dialogSecondaryTextColor(),
                     modifier = Modifier.padding(horizontal = Defaults.SpaceExtraSmall)
                 )
-                // Leads the links on a row of its own, as what keeps the project going
-                AboutTile(
-                    link = AboutViewModel.donateLink,
-                    onClick = { openUrl(AboutViewModel.donateLink.url) },
-                    color = MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)
-                )
                 AboutViewModel.links.chunked(TILE_COLUMNS).forEach { row ->
                     TileRow {
                         row.forEach { link ->
@@ -143,21 +137,12 @@ fun DialogHostScope.AboutDialog(
                         repeat(TILE_COLUMNS - row.size) { Spacer(modifier = Modifier.weight(1f)) }
                     }
                 }
-                // The people behind the project close the same block the links are in
-                TileRow {
-                    AboutTile(
-                        title = stringResource(R.string.contributors),
-                        icon = MaterialSymbols.Rounded.Group,
-                        onClick = { peopleList = PeopleList.CONTRIBUTORS },
-                        modifier = Modifier.weight(1f)
-                    )
-                    AboutTile(
-                        title = stringResource(R.string.supporters),
-                        icon = MaterialSymbols.Rounded.Volunteer_activism,
-                        onClick = { peopleList = PeopleList.SUPPORTERS },
-                        modifier = Modifier.weight(1f)
-                    )
-                }
+                AboutTile(
+                    title = stringResource(R.string.contributors),
+                    icon = MaterialSymbols.Rounded.Group,
+                    onClick = { peopleList = PeopleList.CONTRIBUTORS },
+                    modifier = Modifier.fillMaxWidth()
+                )
             }
         }
     }

@@ -16,7 +16,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import app.morphe.manager.R
 import app.morphe.manager.ui.screen.shared.*
-import app.morphe.manager.util.MORPHE_WEBSITE_URL
 import com.composables.icons.materialsymbols.MaterialSymbols
 import com.composables.icons.materialsymbols.rounded.*
 
@@ -24,8 +23,9 @@ import com.composables.icons.materialsymbols.rounded.*
  * Language picker dialog with searchable list.
  *
  * @param current The language in effect, which the header names.
- * @param offersTranslating Whether the list opens with a way to help translate Morphe.
+ * @param offersTranslating Retained for caller compatibility; external translation portal is disabled.
  */
+@Suppress("UNUSED_PARAMETER")
 @Composable
 fun DialogHostScope.LanguagePickerDialog(
     title: String,
@@ -35,7 +35,6 @@ fun DialogHostScope.LanguagePickerDialog(
     onLanguageSelected: (String) -> Unit,
     onDismiss: () -> Unit
 ) {
-    val openUrl = rememberOpenUrl()
     val search = rememberSearchFieldState()
 
     val filteredLanguages = remember(search.query, languages) {
@@ -81,25 +80,6 @@ fun DialogHostScope.LanguagePickerDialog(
             modifier = Modifier.fillMaxWidth(),
             verticalArrangement = Arrangement.spacedBy(SegmentGap)
         ) {
-            // Offered ahead of the languages rather than in a dialog of its own before them, and
-            // left out of a search, which looks for a language rather than how to add one
-            if (offersTranslating && search.query.isBlank()) {
-                item(key = "translate") {
-                    SettingsItem(
-                        onClick = { openUrl("$MORPHE_WEBSITE_URL/translate") },
-                        showBorder = true,
-                        icon = MaterialSymbols.Rounded.Translate,
-                        title = stringResource(R.string.settings_appearance_translate),
-                        subtitle = stringResource(R.string.settings_appearance_translations_info_title),
-                        // Leaves for the browser rather than going on within the dialog
-                        trailingContent = { ThemedIcon(icon = MaterialSymbols.Rounded.Open_in_new.autoMirrored) },
-                        modifier = Modifier
-                            .animatedListItem(this)
-                            .endsBlock()
-                    )
-                }
-            }
-
             if (filteredLanguages.isEmpty()) {
                 item(key = "empty_state") {
                     EmptyState(

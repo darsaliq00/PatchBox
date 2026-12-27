@@ -210,7 +210,7 @@ class RootInstaller(
 
             if (redirected) {
                 execute(
-                    moduleStatusCommand(packageName, "Redirected the patched APK in Morphe with NoMount") + "; " +
+                    moduleStatusCommand(packageName, "Redirected the patched APK in PatchBox with NoMount") + "; " +
                             forceStop + "; " +
                             detachCommand(packageName) + "; " +
                             recompileCommand(packageName)
@@ -221,7 +221,7 @@ class RootInstaller(
                 execute(
                     unmountBindCommands(stockPath) + "; " +
                             frameworkWatcherCommand(packageName, "stop") + "; " +
-                            moduleStatusCommand(packageName, "Not mounted in Morphe: $reason and bind mounts are off") + "; " +
+                            moduleStatusCommand(packageName, "Not mounted in PatchBox: $reason and bind mounts are off") + "; " +
                             forceStop
                 )
                 error("$reason and bind mounts are off")
@@ -243,7 +243,7 @@ class RootInstaller(
                 execute(
                     replaceOtherMountsCommand(patchedAPK, stockPath) + "; " +
                             frameworkWatcherCommand(packageName, "watch") + "; " +
-                            moduleStatusCommand(packageName, "Mounted the patched APK in Morphe") + "; " +
+                            moduleStatusCommand(packageName, "Mounted the patched APK in PatchBox") + "; " +
                             forceStop + "; " +
                             detachCommand(packageName) + "; " +
                             recompileCommand(packageName)
@@ -272,7 +272,7 @@ class RootInstaller(
                 removeRedirect +
                         unmountBindCommands(stockPath) + "; " +
                         frameworkWatcherCommand(packageName, "stop") + "; " +
-                        moduleStatusCommand(packageName, "Unmounted in Morphe until the next boot") + "; " +
+                        moduleStatusCommand(packageName, "Unmounted in PatchBox until the next boot") + "; " +
                         "am force-stop ${packageName.shellQuote()}"
             ).assertSuccess("Failed to unmount APK")
             if (recompile) execute(recompileCommand(packageName))

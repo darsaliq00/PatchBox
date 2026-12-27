@@ -111,24 +111,36 @@ private data class Project(
     val name: String,
     val organization: String,
     val url: String,
+    val host: String = GITHUB_HOST,
     val ownPicture: Boolean = false,
 ) {
     /** The project as one of the people the dialog lists, for the round picture they go by. */
     val person = Person(
         name = name,
         url = url,
-        avatar = "https://$GITHUB_HOST/$organization.png?size=96".takeIf { ownPicture }
+        avatar = "https://$host/$organization.png?size=96".takeIf { ownPicture }
     )
 }
 
 private val currentProject = Project(
-    name = "Morphe",
-    organization = MORPHE_GITHUB_ORG,
+    name = "PatchBox",
+    organization = "darsaliq00",
     url = "$MANAGER_REPO_URL/graphs/contributors",
     ownPicture = true
 )
 
 private val priorProjects = listOf(
+    Project(
+        name = "Morphe",
+        organization = MORPHE_GITHUB_ORG,
+        url = "https://github.com/MorpheApp/morphe-manager/graphs/contributors"
+    ),
+    Project(
+        name = "Aurora gplayapi",
+        organization = "AuroraOSS",
+        url = "https://gitlab.com/AuroraOSS/gplayapi",
+        host = "gitlab.com"
+    ),
     Project(
         name = "URV",
         organization = "Jman-Github",
@@ -255,7 +267,7 @@ fun DialogHostScope.PeopleDialog(
         PeopleList.CONTRIBUTORS -> shownCount
             ?.let { listOf(pluralStringResource(R.plurals.contributor_count, it, it.toString()), stringResource(period.label)) }
             ?.joinToString(" · ")
-            ?: stringResource(R.string.people_unavailable)
+            ?: stringResource(R.string.app_name)
         PeopleList.SUPPORTERS -> listOfNotNull(stringResource(R.string.supporters_description), shownCount?.toString())
             .joinToString(" · ")
     }
@@ -340,7 +352,7 @@ fun DialogHostScope.PeopleDialog(
                 modifier = Modifier.fillMaxWidth(),
                 verticalArrangement = Arrangement.spacedBy(SegmentGap)
             ) {
-                if (persons.isNullOrEmpty() && unavailable) {
+                if (list != PeopleList.CONTRIBUTORS && persons.isNullOrEmpty() && unavailable) {
                     item(key = "unavailable") {
                         EmptyState(
                             message = stringResource(R.string.people_unavailable),
@@ -762,7 +774,7 @@ private fun ProjectItem(project: Project, entranceOrder: Int, onOpen: (String) -
             PersonAvatar(person = project.person, entranceOrder = entranceOrder, size = ProjectAvatarSize)
         },
         title = project.name,
-        subtitle = "$GITHUB_HOST/${project.organization}",
+        subtitle = "${project.host}/${project.organization}",
         // Leaves for the browser rather than going on within the dialog
         trailingContent = { ThemedIcon(icon = MaterialSymbols.Rounded.Open_in_new.autoMirrored) }
     )

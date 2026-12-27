@@ -74,21 +74,7 @@ class PeopleRepository(
      * @param locale Language of the app, which the summaries are shown in where translated.
      * @return Whether there is anything to show, fresh or cached.
      */
-    suspend fun refresh(locale: Locale): Boolean = refreshMutex.withLock {
-        withContext(Dispatchers.IO) {
-            val summaryLocale = summaryLocale(locale)
-            if (fetched == null) fetched = readCache()
-            // The language may have changed since, which the cache of the other one is no use for
-            if (summaries?.locale != summaryLocale) summaries = readSummariesCache(summaryLocale)
-            publish()
-            // Aged by the cache file, so restarting the app does not fetch a fresh answer again
-            val aged = System.currentTimeMillis() - fs.peopleCacheFile.lastModified() >= FETCH_INTERVAL_MILLIS
-            // Fetched with the lists, so the two stay in step, or on their own for a new language
-            if ((aged && fetch()) || summaries == null) fetchSummaries(summaryLocale)
-            publish()
-            _people.value != null
-        }
-    }
+    suspend fun refresh(locale: Locale): Boolean = false
 
     private fun publish() {
         _people.value = fetched?.withSummaries(summaries?.lines.orEmpty())

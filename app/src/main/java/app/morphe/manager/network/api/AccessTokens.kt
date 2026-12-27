@@ -82,7 +82,7 @@ private const val GITHUB_SCOPE = "public_repo"
 /** The API, which is all that serves a private file to a token. */
 private const val GITLAB_SCOPE = "read_api"
 
-private const val TOKEN_DESCRIPTION = "morphe-manager"
+private const val TOKEN_DESCRIPTION = "PatchBox"
 
 /** What a host says of a token, see [AccessTokens.check]. */
 sealed interface TokenCheck {

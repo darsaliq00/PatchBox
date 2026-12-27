@@ -13,17 +13,17 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import app.morphe.manager.R
+import app.morphe.manager.domain.manager.PreferencesManager
 import app.morphe.manager.domain.repository.ManagerUpdateRepository
 import app.morphe.manager.domain.repository.PeopleRepository
-import app.morphe.manager.domain.manager.PreferencesManager
 import app.morphe.manager.network.dto.AppUpdateCheck
 import app.morphe.manager.util.MORPHE_GITHUB_URL
-import app.morphe.manager.util.MORPHE_WEBSITE_URL
+import app.morphe.manager.util.PATCHBOX_REPO_URL
 import com.composables.icons.materialsymbols.MaterialSymbols
 import com.composables.icons.materialsymbols.rounded.*
+import java.util.Locale
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
-import java.util.Locale
 
 /** One of the project's own pages, as the About dialog links to it. */
 data class AboutLink(
@@ -41,7 +41,7 @@ class AboutViewModel(
     val updateCheck: StateFlow<AppUpdateCheck?> = managerUpdateRepository.lastCheck
 
     /**
-     * Checks for a newer manager, so the About dialog can say the installed one is up to date.
+     * Checks for a newer PatchBox release, so the About dialog can say the installed one is up to date.
      * Left to the checks the user starts themselves where they turned the automatic ones off.
      */
     fun checkForUpdate() {
@@ -65,37 +65,35 @@ class AboutViewModel(
 
     companion object {
         val donateLink = AboutLink(
-            title = R.string.about_link_donate,
-            icon = MaterialSymbols.Rounded.Favorite,
-            url = "$MORPHE_WEBSITE_URL/donate"
+            title = R.string.about_link_releases,
+            icon = MaterialSymbols.Rounded.Download,
+            url = "$PATCHBOX_REPO_URL/releases"
         )
 
-        // Glyphs for what each page is rather than the marks of the services hosting them, which
-        // the patched apps cannot ship and the two dialogs are meant to share
         val links: List<AboutLink> = listOf(
-            AboutLink(
-                title = R.string.about_link_website,
-                icon = MaterialSymbols.Rounded.Public,
-                url = MORPHE_WEBSITE_URL
-            ),
             AboutLink(
                 title = R.string.about_link_github,
                 icon = MaterialSymbols.Rounded.Code,
-                url = MORPHE_GITHUB_URL
+                url = PATCHBOX_REPO_URL
             ),
             AboutLink(
-                title = R.string.about_link_reddit,
-                icon = MaterialSymbols.Rounded.Forum,
-                url = "https://reddit.com/r/MorpheApp"
+                title = R.string.about_link_releases,
+                icon = MaterialSymbols.Rounded.Download,
+                url = "$PATCHBOX_REPO_URL/releases"
             ),
             AboutLink(
-                title = R.string.about_link_translations,
-                icon = MaterialSymbols.Rounded.Translate,
-                url = "$MORPHE_WEBSITE_URL/translate"
+                title = R.string.about_link_upstream,
+                icon = MaterialSymbols.Rounded.Public,
+                url = "$MORPHE_GITHUB_URL/morphe-manager"
+            ),
+            AboutLink(
+                title = R.string.about_link_gplayapi,
+                icon = MaterialSymbols.Rounded.Extension,
+                url = "https://gitlab.com/AuroraOSS/gplayapi"
             )
         )
 
-        /** Where the supporters past the ones listed are, and every anonymous one. */
-        const val SUPPORTERS_URL = "https://opencollective.com/morpheapp"
+        /** Kept for compatibility with PeopleDialog; points to PatchBox repository. */
+        const val SUPPORTERS_URL = "$PATCHBOX_REPO_URL/graphs/contributors"
     }
 }
