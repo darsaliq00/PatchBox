@@ -40,6 +40,33 @@ Modern apps are full of ads and dark patterns designed to grab your attention. M
 
 The website will guide you to the latest release for your device. No account needed.
 
+## ⬇️ Built-in APK Downloader (This Fork)
+
+This personal fork of [`MorpheApp/morphe-manager`](https://github.com/MorpheApp/morphe-manager) replaces the manual download-link step with an automatic in-app downloader. When you tap **"Yes, help me find the APK"**, it runs this fallback chain and feeds the result straight into the standard package, version, and signature checks:
+
+1. **Google Play Store ([`gplayapi`](https://gitlab.com/AuroraOSS/gplayapi) 4.0.1):**
+   - **Anonymous mode** *(default)* — direct anonymous Play checkin with no Google account or external token dispenser required.
+   - **Google account mode** — sign in via the embedded `accounts.google.com/EmbeddedSetup` WebView or paste an existing AAS token (`aas_et/…`). *(Use a throwaway/burner account; auth tokens stay on-device and are excluded from backups.)*
+   - Fetches the exact `deviceVersionCode` declared by the patch bundle (falling back across compatible `versionCodes` / latest version), switches to a TV profile (`bravia_vu2`) for Android TV builds, and packages split APKs into `.apks` automatically (or falls back if the bundle requires a single monolithic `.apk`).
+2. **Direct HTTP & GitHub Releases:** downloads direct APK/archive URLs and ABI-matched GitHub release assets with live progress.
+3. **In-app WebView fallback:** opens fallback pages (such as APKMirror, Uptodown, or APKCube) inside the app, automatically intercepts the APK download (carrying WebView cookies, `User-Agent`, and `Referer`), and hands the file back to the patcher.
+
+### Configuring it
+Go to **Settings → Files → Built-in APK downloader** to:
+- Toggle **Download from Google Play first** and **In-app browser fallback**
+- Switch between **Anonymous mode** and **Google account** (sign in with Google, sign in with AAS token, or sign out)
+- Test the Play connection
+- Choose the **Device profile** used for Play requests
+
+### Downloads & Building (This Fork)
+- **Fork releases:** [darsaliq00/morphe-manager Releases](https://github.com/darsaliq00/morphe-manager/releases) (the `debug` APK uses `.debug` as its package suffix, so it installs side-by-side with the official app)
+- **GitHub Actions workflow:** Run **Actions → Build fork APK** manually with:
+  - `variant`: `debug` (default) or `release`
+  - `release_tag` *(optional)*: publish the APK directly to a GitHub Release (e.g., `v2.13.0-fork.1`)
+  - `existing_run_id` *(optional)*: reuse an already-built APK artifact from a previous run instead of rebuilding
+
+> *Note: This fork is an unofficial personal modification and is not endorsed by or affiliated with Morphe. See the [License](#-license) section below for GPLv3 Section 7 terms.*
+
 ## 🚀 How it works
 
 1. **Install Morphe** from [morphe.software](https://morphe.software).
