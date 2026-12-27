@@ -11,13 +11,24 @@ on:
         options:
           - debug
           - release
+      release_tag:
+        description: Optional GitHub Release tag to publish the APK to (e.g. v2.13.0-fork.1)
+        required: false
+        default: ""
+        type: string
+      existing_run_id:
+        description: Optional workflow run ID to reuse an already-built APK artifact instead of rebuilding
+        required: false
+        default: ""
+        type: string
 
 concurrency:
   group: fork-apk-${{ github.ref }}
   cancel-in-progress: true
 
 permissions:
-  contents: read
+  actions: read
+  contents: write
   packages: read
 
 jobs:
@@ -29,9 +40,11 @@ jobs:
         uses: actions/checkout@v7
 
       - name: Set up the build
+        if: ${{ inputs.existing_run_id == '' }}
         uses: ./.github/actions/setup-build
 
       - name: Build APK
+        if: ${{ inputs.existing_run_id == '' }}
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           _JAVA_OPTIONS: "-Djava.awt.headless=true"
@@ -43,9 +56,53 @@ jobs:
             ./gradlew :app:assembleDebug --stacktrace
           fi
 
-      - name: Upload APK
+      - name: Collect APK
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          mkdir -p out
+          if [ -n "${{ inputs.existing_run_id }}" ]; then
+            ART_JSON=$(gh api "repos/${{ github.repository }}/actions/runs/${{ inputs.existing_run_id }}/artifacts" --jq '.artifacts[0]')
+            ART_ID=$(echo "$ART_JSON" | jq -r '.id')
+            ART_NAME=$(echo "$ART_JSON" | jq -r '.name')
+            echo "Downloading artifact $ART_NAME (id=$ART_ID) from run ${{ inputs.existing_run_id }}"
+            gh api "repos/${{ github.repository }}/actions/artifacts/$ART_ID/zip" > "out/$ART_NAME"
+          else
+            cp app/build/outputs/apk/${{ inputs.variant }}/*.apk out/
+          fi
+          ls -lh out/
+          sha256sum out/*.apk
+
+      - name: Upload APK artifact
+        if: ${{ inputs.existing_run_id == '' }}
         uses: actions/upload-artifact@v7
         with:
           name: morphe-manager-fork-${{ inputs.variant }}
           archive: false
-          path: app/build/outputs/apk/${{ inputs.variant }}/*.apk
+          path: out/*.apk
+
+      - name: Publish GitHub Release
+        if: ${{ inputs.release_tag != '' }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="${{ inputs.release_tag }}"
+          APK=$(ls out/*.apk | head -n 1)
+          APK_NAME=$(basename "$APK")
+          SHA=$(sha256sum "$APK" | awk '{print $1}')
+          NOTES="Built from GitHub Actions (${{ inputs.variant }}).
+
+          - Includes built-in Google Play APK downloader (\`gplayapi\` 4.0.1: anonymous + Google account/AAS login) and in-app WebView fallback.
+          - File: \`$APK_NAME\`
+          - SHA-256: \`$SHA\`"
+
+          if gh release view "$TAG" -R "${{ github.repository }}" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$APK" --clobber -R "${{ github.repository }}"
+          else
+            gh release create "$TAG" "$APK" \
+              -R "${{ github.repository }}" \
+              --target "${{ github.ref_name }}" \
+              --prerelease \
+              --title "$TAG (${{ inputs.variant }})" \
+              --notes "$NOTES"
+          fi
