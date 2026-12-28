@@ -66,6 +66,11 @@ enum class SettingsSubpage(
         R.string.play_store_settings_summary,
         MaterialSymbols.Rounded.Cloud_download
     ),
+    PATCHBOX_TOOLS(
+        R.string.patchbox_tools_title,
+        R.string.patchbox_tools_summary,
+        MaterialSymbols.Rounded.Build
+    ),
     APK_DOWNLOAD_HELPERS(
         R.string.settings_system_apk_download_helper,
         R.string.settings_system_apk_download_helper_dialog_description,

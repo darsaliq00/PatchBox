@@ -87,6 +87,7 @@ dependencies {
 
     // Built-in Google Play APK downloader (Aurora OSS gplayapi)
     implementation(libs.gplayapi)
+    implementation(libs.zxing.core)
 
     // Firebase Cloud Messaging
     implementation(platform(libs.firebase.bom))
@@ -175,11 +176,19 @@ data class EmbeddedJvm(val arch: String, val sha256: String) {
  * 32-bit ARM every build of 25 made with clang loops for good once it profiles, which morphe-jvm
  * patches, see its README.
  */
-val embeddedJvms = mapOf(
+val allEmbeddedJvms = mapOf(
     "arm64-v8a" to EmbeddedJvm(arch = "aarch64", sha256 = "eb40bfc0f032fc2850c47d6d6dfeadd8aaa482ac67e0f20e65cc414596c4b5f3"),
     "armeabi-v7a" to EmbeddedJvm(arch = "arm", sha256 = "5278a39d0db903e341d0c8a5b71587b9e7a7457ca02d7eca6fe784721329a186"),
     "x86_64" to EmbeddedJvm(arch = "x86_64", sha256 = "909a4e87c7b7c1ac4b589a2765c623707f30182e6eef273ca8127d3604515303")
 )
+val targetAbi = providers.gradleProperty("targetAbi").orNull?.trim()?.takeIf { it.isNotEmpty() }
+val embeddedJvms = if (targetAbi != null) {
+    allEmbeddedJvms.filterKeys { it == targetAbi }.also {
+        require(it.isNotEmpty()) { "Unsupported targetAbi: $targetAbi (valid: ${allEmbeddedJvms.keys})" }
+    }
+} else {
+    allEmbeddedJvms
+}
 
 /**
  * What of a build the linked modules need: the server VM, the native libraries of the modules, the

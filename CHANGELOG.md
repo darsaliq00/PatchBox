@@ -1,3 +1,18 @@
+## [2.14.0](https://github.com/darsaliq00/PatchBox/releases/tag/v2.14.0) (2026-12-28)
+
+### Features
+
+* **Faster APKMirror & Mirror Downloads:** Added a dedicated HTTP/2 download client with wider per-host connection pooling, 64 KB buffers, live `MB/s` speed display, and 4-connection parallel HTTP `Range` downloads (with automatic single-stream fallback when a CDN restricts multi-connection requests).
+* **Pre-Patch APK Verifier:** Verifies package name, version, ABI compatibility, SHA-256 hash, and signing certificate before patching downloaded APKs and split bundles.
+* **Native Source Directory:** Added an in-app searchable source catalog backed by `sources-directory.json` with verified repos (`Morphe Patches`, `Piko`, `Gboard Patches`) and 1-tap add.
+* **Patch Presets & QR Sharing:** Save reusable source profiles locally, export/import preset JSON, and generate scannable QR codes via ZXing.
+* **Encrypted `.patchbox` Backup:** Single-file AES-256-GCM (PBKDF2-HMAC-SHA256) password-protected backup bundling settings, presets, and the internal app-patching keystore.
+* **Play Store Inspector & Version Picker:** Inspect split APK files/sizes before downloading and pull specific version codes manually.
+* **Standalone Split Installer:** Directly install `.apk`, `.apks`, `.xapk`, and `.apkm` bundles via `PackageInstaller.Session`.
+* **Auto-Download Queue:** Scheduled background APK pre-downloading every 12h with Wi-Fi-only and charging-only constraints plus ready-to-patch notifications.
+* **Health & Overview Dashboard:** Live summary of configured sources, patched apps, and cached APK storage inside **Settings → PatchBox Tools**.
+* **`arm64-v8a` Lightweight Builds:** Added `-PtargetAbi=arm64-v8a` support and published an `arm64-v8a` APK alongside the universal build on GitHub Releases.
+
 ## [2.13.1](https://github.com/darsaliq00/PatchBox/releases/tag/v2.13.1) (2026-12-28)
 
 ### Features

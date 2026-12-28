@@ -354,8 +354,11 @@ fun InAppWebViewDialog(
                                             progress = { fraction },
                                             modifier = Modifier.fillMaxWidth()
                                         )
+                                        val speedSuffix = if (progress.speedBytesPerSec > 0L) {
+                                            " · ${formatMb(progress.speedBytesPerSec)} MB/s"
+                                        } else ""
                                         Text(
-                                            text = "${formatMb(progress.bytesRead)} / ${formatMb(progress.totalBytes)} MB",
+                                            text = "${formatMb(progress.bytesRead)} / ${formatMb(progress.totalBytes)} MB$speedSuffix",
                                             style = MaterialTheme.typography.bodySmall,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant
                                         )

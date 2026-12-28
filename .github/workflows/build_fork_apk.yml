@@ -74,10 +74,19 @@ jobs:
           _JAVA_OPTIONS: "-Djava.awt.headless=true"
         run: |
           chmod +x ./gradlew
+          mkdir -p out
           if [ "${{ inputs.variant }}" = "release" ]; then
             ./gradlew :app:assembleRelease --stacktrace
+            SRC_APK=$(ls app/build/outputs/apk/release/*.apk | head -n 1)
+            cp "$SRC_APK" "out/$(basename "$SRC_APK" | sed 's/^morphe-manager/PatchBox/')"
+            ./gradlew :app:assembleRelease -PtargetAbi=arm64-v8a --stacktrace
+            ARM_APK=$(ls app/build/outputs/apk/release/*.apk | head -n 1)
+            ARM_NAME=$(basename "$ARM_APK" | sed 's/^morphe-manager/PatchBox/; s/-release\.apk$/-arm64-v8a-release.apk/')
+            cp "$ARM_APK" "out/$ARM_NAME"
           else
             ./gradlew :app:assembleDebug --stacktrace
+            SRC_APK=$(ls app/build/outputs/apk/debug/*.apk | head -n 1)
+            cp "$SRC_APK" "out/$(basename "$SRC_APK" | sed 's/^morphe-manager/PatchBox/')"
           fi
 
       - name: Clean up decoded keystore
@@ -95,10 +104,6 @@ jobs:
             ART_NAME=$(echo "$ART_JSON" | jq -r '.name')
             echo "Downloading artifact $ART_NAME (id=$ART_ID) from run ${{ inputs.existing_run_id }}"
             gh api "repos/${{ github.repository }}/actions/artifacts/$ART_ID/zip" > "out/$ART_NAME"
-          else
-            SRC_APK=$(ls app/build/outputs/apk/${{ inputs.variant }}/*.apk | head -n 1)
-            BASE=$(basename "$SRC_APK" | sed 's/^morphe-manager/PatchBox/')
-            cp "$SRC_APK" "out/$BASE"
           fi
           ls -lh out/
           sha256sum out/*.apk
@@ -117,22 +122,21 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           TAG="${{ inputs.release_tag }}"
-          APK=$(ls out/*.apk | head -n 1)
-          APK_NAME=$(basename "$APK")
-          SHA=$(sha256sum "$APK" | awk '{print $1}')
+          UNIVERSAL_APK=$(ls out/*.apk | grep -v arm64-v8a | head -n 1 || ls out/*.apk | head -n 1)
+          APK_NAME=$(basename "$UNIVERSAL_APK")
+          SHA=$(sha256sum "$UNIVERSAL_APK" | awk '{print $1}')
+          HASH_LIST=$(cd out && sha256sum *.apk | sed 's/^/- `/; s/  /`: `/; s/$/`/')
           NOTES="**PatchBox** (${{ inputs.variant }} build) — unofficial fork of \`MorpheApp/morphe-manager\`.
 
-          - Package ID: \`com.msinfotech.patchbox\` (installs side-by-side with official Morphe)
-          - Built-in Google Play APK downloader (\`gplayapi\` 4.0.1: anonymous + Google account/AAS login)
-          - Direct HTTP / GitHub release downloads with resume + in-app WebView fallback & mirror search
-          - Native \`patchbox://add-source\` deep links + in-app community source interceptor
-          - File: \`$APK_NAME\`
-          - SHA-256: \`$SHA\`"
+          - Package ID: \`com.msinfotech.patchbox\` (signed with PatchBox release keystore when secrets are set)
+          - Built-in Google Play APK downloader (\`gplayapi\` 4.0.1) + 4x parallel HTTP/2 mirror downloader with resume
+          - PatchBox Tools: Source Directory, Presets & QR, Encrypted \`.patchbox\` Backup, Split Installer, Play Inspector, Auto-Download Queue, Pre-Patch Verifier
+          $HASH_LIST"
 
           if gh release view "$TAG" -R "${{ github.repository }}" >/dev/null 2>&1; then
-            gh release upload "$TAG" "$APK" --clobber -R "${{ github.repository }}"
+            gh release upload "$TAG" out/*.apk --clobber -R "${{ github.repository }}"
           else
-            gh release create "$TAG" "$APK" \
+            gh release create "$TAG" out/*.apk \
               -R "${{ github.repository }}" \
               --target "${{ github.ref_name }}" \
               --title "PatchBox $TAG (${{ inputs.variant }})" \

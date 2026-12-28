@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "sources": [
+    {
+      "name": "Morphe Patches",
+      "url": "https://github.com/MorpheApp/morphe-patches",
+      "category": "Official",
+      "description": "Default upstream patch bundle maintained by MorpheApp.",
+      "apps": ["YouTube", "YouTube Music", "Reddit"]
+    },
+    {
+      "name": "Piko",
+      "url": "https://github.com/crimera/piko",
+      "category": "Community",
+      "description": "Patches for X (Twitter) and Instagram.",
+      "apps": ["X", "Instagram"]
+    },
+    {
+      "name": "Gboard Patches",
+      "url": "https://github.com/jasonwu1994/Gboard-patches",
+      "category": "Community",
+      "description": "Practical upgrades and enhancements for Gboard.",
+      "apps": ["Gboard"]
+    }
+  ]
+}

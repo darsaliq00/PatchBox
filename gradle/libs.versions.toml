@@ -127,6 +127,8 @@ compose-ui-test-manifest = { group = "androidx.compose.ui", name = "ui-test-mani
 xz = { group = "org.tukaani", name = "xz", version.ref = "xz" }
 # ProGuard: shrinks the patcher host the embedded JVM runs
 proguard = { group = "com.guardsquare", name = "proguard-base", version.ref = "proguard" }
+# QR code generation (Apache-2.0, pure Java)
+zxing-core = { group = "com.google.zxing", name = "core", version = "3.5.3" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "android-gradle-plugin" }

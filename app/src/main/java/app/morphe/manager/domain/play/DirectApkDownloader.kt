@@ -17,6 +17,8 @@ import java.io.IOException
 import java.net.URI
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.SerialName
@@ -83,6 +85,22 @@ class DirectApkDownloader(
         }
     }
 
+    /** Dedicated client with HTTP/2 and wider per-host pooling for faster APKMirror/CDN downloads. */
+    private val downloadClient: OkHttpClient by lazy {
+        val dispatcher = okhttp3.Dispatcher().apply {
+            maxRequests = 16
+            maxRequestsPerHost = 8
+        }
+        okHttpClient.newBuilder()
+            .dispatcher(dispatcher)
+            .connectionPool(okhttp3.ConnectionPool(8, 5, java.util.concurrent.TimeUnit.MINUTES))
+            .protocols(listOf(okhttp3.Protocol.HTTP_2, okhttp3.Protocol.HTTP_1_1))
+            .retryOnConnectionFailure(true)
+            .followRedirects(true)
+            .followSslRedirects(true)
+            .build()
+    }
+
     suspend fun downloadWithHeaders(
         url: String,
         outputDir: File,
@@ -98,20 +116,201 @@ class DirectApkDownloader(
         val tempFile = File(outputDir, "$safeName.part")
         val targetFile = File(outputDir, safeName)
         val existingBytes = if (tempFile.exists()) tempFile.length() else 0L
+
+        if (existingBytes == 0L) {
+            val parallelResult = tryParallelDownload(
+                url = url,
+                outputDir = outputDir,
+                safeName = safeName,
+                targetFile = targetFile,
+                cookies = cookies,
+                userAgent = userAgent,
+                referer = referer,
+                statusLabel = statusLabel,
+                onProgress = onProgress
+            )
+            if (parallelResult != null) return@withContext parallelResult
+        }
+
+        downloadSingleStream(
+            url = url,
+            tempFile = tempFile,
+            targetFile = targetFile,
+            existingBytes = existingBytes,
+            cookies = cookies,
+            userAgent = userAgent,
+            referer = referer,
+            statusLabel = statusLabel,
+            onProgress = onProgress
+        )
+    }
+
+    private suspend fun tryParallelDownload(
+        url: String,
+        outputDir: File,
+        safeName: String,
+        targetFile: File,
+        cookies: String?,
+        userAgent: String?,
+        referer: String?,
+        statusLabel: String,
+        onProgress: (ApkDownloadProgress) -> Unit
+    ): DirectDownloadResult? {
+        val probeReq = Request.Builder()
+            .url(url)
+            .applyHeaders(cookies, userAgent, referer)
+            .header("Range", "bytes=0-0")
+            .get()
+            .build()
+
+        val probe = runCatching {
+            downloadClient.newCall(probeReq).execute().use { res ->
+                if (res.code != 206) return@use null
+                val ct = res.header("Content-Type").orEmpty()
+                if (ct.contains("text/html", ignoreCase = true)) return@use null
+                val total = res.header("Content-Range")
+                    ?.substringAfter('/', "")
+                    ?.trim()
+                    ?.toLongOrNull() ?: return@use null
+                if (total < PARALLEL_MIN_BYTES) return@use null
+                res.request.url.toString() to total
+            }
+        }.getOrNull() ?: return null
+
+        val (finalUrl, totalBytes) = probe
+        val chunkSize = (totalBytes + PARALLEL_CHUNKS - 1) / PARALLEL_CHUNKS
+        val chunkFiles = (0 until PARALLEL_CHUNKS).map { idx ->
+            File(outputDir, "$safeName.chunk$idx")
+        }
+        val readAtomic = java.util.concurrent.atomic.AtomicLong(0L)
+        val lastReport = java.util.concurrent.atomic.AtomicLong(0L)
+        val startNanos = System.nanoTime()
+
+        return try {
+            coroutineScope {
+                val jobs = chunkFiles.mapIndexed { idx, chunkFile ->
+                    val start = idx * chunkSize
+                    val end = minOf(totalBytes - 1, start + chunkSize - 1)
+                    async(Dispatchers.IO) {
+                        val req = Request.Builder()
+                            .url(finalUrl)
+                            .applyHeaders(cookies, userAgent, referer)
+                            .header("Range", "bytes=$start-$end")
+                            .get()
+                            .build()
+                        val call = downloadClient.newCall(req)
+                        suspendCancellableCoroutine<Unit> { cont ->
+                            cont.invokeOnCancellation { call.cancel() }
+                            try {
+                                call.execute().use { res ->
+                                    if (res.code != 206) {
+                                        throw IOException("Parallel chunk $idx got HTTP ${res.code}")
+                                    }
+                                    val buffer = ByteArray(STREAM_BUFFER_BYTES)
+                                    res.body.byteStream().use { input ->
+                                        FileOutputStream(chunkFile).use { output ->
+                                            while (true) {
+                                                if (cont.isCancelled) throw CancellationException("Cancelled")
+                                                val read = input.read(buffer)
+                                                if (read == -1) break
+                                                output.write(buffer, 0, read)
+                                                val totalRead = readAtomic.addAndGet(read.toLong())
+                                                val now = System.currentTimeMillis()
+                                                val prev = lastReport.get()
+                                                if (now - prev >= PROGRESS_THROTTLE_MS && lastReport.compareAndSet(prev, now)) {
+                                                    val elapsedSec = ((System.nanoTime() - startNanos) / 1e9).coerceAtLeast(0.05)
+                                                    onProgress(
+                                                        ApkDownloadProgress(
+                                                            status = "$statusLabel (${PARALLEL_CHUNKS}x)",
+                                                            bytesRead = totalRead,
+                                                            totalBytes = totalBytes,
+                                                            currentFile = 1,
+                                                            totalFiles = 1,
+                                                            speedBytesPerSec = (totalRead / elapsedSec).toLong()
+                                                        )
+                                                    )
+                                                }
+                                            }
+                                            output.flush()
+                                        }
+                                    }
+                                    val expectedLen = end - start + 1
+                                    if (chunkFile.length() != expectedLen) {
+                                        throw IOException("Chunk $idx size mismatch")
+                                    }
+                                }
+                                cont.resumeWith(Result.success(Unit))
+                            } catch (t: Throwable) {
+                                cont.resumeWith(Result.failure(t))
+                            }
+                        }
+                    }
+                }
+                jobs.forEach { it.await() }
+            }
+
+            if (targetFile.exists()) targetFile.delete()
+            val mergeBuf = ByteArray(STREAM_BUFFER_BYTES)
+            FileOutputStream(targetFile).use { out ->
+                for (chunk in chunkFiles) {
+                    chunk.inputStream().use { input ->
+                        while (true) {
+                            val r = input.read(mergeBuf)
+                            if (r == -1) break
+                            out.write(mergeBuf, 0, r)
+                        }
+                    }
+                    chunk.delete()
+                }
+                out.flush()
+            }
+            val elapsedSec = ((System.nanoTime() - startNanos) / 1e9).coerceAtLeast(0.05)
+            onProgress(
+                ApkDownloadProgress(
+                    status = statusLabel,
+                    bytesRead = totalBytes,
+                    totalBytes = totalBytes,
+                    currentFile = 1,
+                    totalFiles = 1,
+                    speedBytesPerSec = (totalBytes / elapsedSec).toLong()
+                )
+            )
+            DirectDownloadResult.Success(targetFile)
+        } catch (e: CancellationException) {
+            chunkFiles.forEach { it.delete() }
+            targetFile.delete()
+            DirectDownloadResult.Cancelled
+        } catch (e: Exception) {
+            chunkFiles.forEach { it.delete() }
+            Log.w(LOG_TAG, "Parallel download fell back to single stream for $url: ${e.message}")
+            null
+        }
+    }
+
+    private suspend fun downloadSingleStream(
+        url: String,
+        tempFile: File,
+        targetFile: File,
+        existingBytes: Long,
+        cookies: String?,
+        userAgent: String?,
+        referer: String?,
+        statusLabel: String,
+        onProgress: (ApkDownloadProgress) -> Unit
+    ): DirectDownloadResult {
         var keepPartOnError = false
-        try {
+        val startNanos = System.nanoTime()
+        return try {
             fun buildRequest(rangeStart: Long): Request = Request.Builder()
                 .url(url)
+                .applyHeaders(cookies, userAgent, referer)
                 .apply {
-                    if (!userAgent.isNullOrBlank()) header("User-Agent", userAgent)
-                    if (!cookies.isNullOrBlank()) header("Cookie", cookies)
-                    if (!referer.isNullOrBlank()) header("Referer", referer)
                     if (rangeStart > 0L) header("Range", "bytes=$rangeStart-")
                 }
                 .get()
                 .build()
 
-            var call = okHttpClient.newCall(buildRequest(existingBytes))
+            var call = downloadClient.newCall(buildRequest(existingBytes))
             suspendCancellableCoroutine { continuation ->
                 continuation.invokeOnCancellation { call.cancel() }
                 try {
@@ -119,8 +318,7 @@ class DirectApkDownloader(
                     if (response.code == 416 && existingBytes > 0L) {
                         response.close()
                         tempFile.delete()
-                        call = okHttpClient.newCall(buildRequest(0L))
-                        continuation.invokeOnCancellation { call.cancel() }
+                        call = downloadClient.newCall(buildRequest(0L))
                         response = call.execute()
                     }
                     response.use { res ->
@@ -144,11 +342,11 @@ class DirectApkDownloader(
                             resumed && contentLength > 0L -> existingBytes + contentLength
                             else -> contentLength
                         }
-                        val buffer = ByteArray(DEFAULT_BUFFER_SIZE * 4)
+                        val buffer = ByteArray(STREAM_BUFFER_BYTES)
+                        var sessionRead = 0L
                         var readTotal = if (resumed) existingBytes else 0L
                         var lastReport = 0L
                         val effectiveStatus = if (resumed) "Resuming download…" else statusLabel
-                        // Keep partial data on transient I/O errors so retrying resumes automatically
                         keepPartOnError = true
                         body.byteStream().use { input ->
                             FileOutputStream(tempFile, resumed).use { output ->
@@ -160,16 +358,19 @@ class DirectApkDownloader(
                                     if (read == -1) break
                                     output.write(buffer, 0, read)
                                     readTotal += read
+                                    sessionRead += read
                                     val now = System.currentTimeMillis()
                                     if (now - lastReport >= PROGRESS_THROTTLE_MS) {
                                         lastReport = now
+                                        val elapsedSec = ((System.nanoTime() - startNanos) / 1e9).coerceAtLeast(0.05)
                                         onProgress(
                                             ApkDownloadProgress(
                                                 status = effectiveStatus,
                                                 bytesRead = readTotal,
                                                 totalBytes = total,
                                                 currentFile = 1,
-                                                totalFiles = 1
+                                                totalFiles = 1,
+                                                speedBytesPerSec = (sessionRead / elapsedSec).toLong()
                                             )
                                         )
                                     }
@@ -177,13 +378,15 @@ class DirectApkDownloader(
                                 output.flush()
                             }
                         }
+                        val elapsedSec = ((System.nanoTime() - startNanos) / 1e9).coerceAtLeast(0.05)
                         onProgress(
                             ApkDownloadProgress(
                                 status = effectiveStatus,
                                 bytesRead = readTotal,
                                 totalBytes = if (total > 0L) total else readTotal,
                                 currentFile = 1,
-                                totalFiles = 1
+                                totalFiles = 1,
+                                speedBytesPerSec = (sessionRead / elapsedSec).toLong()
                             )
                         )
                         continuation.resumeWith(Result.success(Unit))
@@ -209,6 +412,17 @@ class DirectApkDownloader(
             Log.w(LOG_TAG, "Direct APK download failed for $url (keptPart=$keepPartOnError)", e)
             DirectDownloadResult.Error(e.message ?: "Download failed")
         }
+    }
+
+    private fun Request.Builder.applyHeaders(
+        cookies: String?,
+        userAgent: String?,
+        referer: String?
+    ): Request.Builder = apply {
+        if (!userAgent.isNullOrBlank()) header("User-Agent", userAgent)
+        if (!cookies.isNullOrBlank()) header("Cookie", cookies)
+        if (!referer.isNullOrBlank()) header("Referer", referer)
+        header("Accept-Encoding", "identity")
     }
 
     private fun resolveGitHubAssetUrl(releasePageUrl: String, tag: String?): String? {
@@ -296,5 +510,8 @@ class DirectApkDownloader(
 
     private companion object {
         const val PROGRESS_THROTTLE_MS = 120L
+        const val PARALLEL_CHUNKS = 4
+        const val PARALLEL_MIN_BYTES = 4L * 1024L * 1024L // 4 MB
+        const val STREAM_BUFFER_BYTES = 64 * 1024 // 64 KB
     }
 }

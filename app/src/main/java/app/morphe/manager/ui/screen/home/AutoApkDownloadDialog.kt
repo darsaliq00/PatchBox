@@ -24,6 +24,8 @@ import app.morphe.manager.domain.bundles.PatchSourceHeaders
 import app.morphe.manager.domain.manager.DownloadUrlResolver
 import app.morphe.manager.domain.manager.PreferencesManager
 import app.morphe.manager.domain.play.ApkDownloadProgress
+import app.morphe.manager.domain.play.ApkVerificationResult
+import app.morphe.manager.domain.play.ApkVerifier
 import app.morphe.manager.domain.play.DirectApkDownloader
 import app.morphe.manager.domain.play.DirectDownloadResult
 import app.morphe.manager.domain.play.PlayDownloadResult
@@ -33,6 +35,7 @@ import com.composables.icons.materialsymbols.MaterialSymbols
 import com.composables.icons.materialsymbols.rounded.Open_in_new
 import com.composables.icons.materialsymbols.rounded.Public
 import com.composables.icons.materialsymbols.rounded.Refresh
+import java.io.File
 import java.util.Locale
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
@@ -40,6 +43,7 @@ import org.koin.compose.koinInject
 
 private sealed interface AutoDownloadUiState {
     data class Working(val progress: ApkDownloadProgress) : AutoDownloadUiState
+    data class VerificationWarning(val result: ApkVerificationResult) : AutoDownloadUiState
     data class FallbackReady(val url: String, val reason: String?) : AutoDownloadUiState
     data class Failed(val reason: String, val fallbackUrl: String?) : AutoDownloadUiState
 }
@@ -47,8 +51,9 @@ private sealed interface AutoDownloadUiState {
 /**
  * Automatic APK download dialog:
  * 1. Tries Google Play via [PlayStoreService] (anonymous or signed-in Google account) for the exact build code.
- * 2. Falls back to resolving the download link via [DownloadUrlResolver] and direct HTTP download for direct files/GitHub releases.
- * 3. Falls back to [InAppWebViewDialog] for web pages (e.g. APKMirror, Uptodown, APKCube) so downloads are still captured inside Morphe.
+ * 2. Falls back to resolving the download link via [DownloadUrlResolver] and accelerated 4x parallel HTTP download.
+ * 3. Falls back to [InAppWebViewDialog] for web pages (e.g. APKMirror, Uptodown, APKCube) so downloads stay in PatchBox.
+ * 4. Verifies package name, version, ABI, and SHA-256 via [ApkVerifier] before handing off to patching.
  */
 @Composable
 fun DialogHostScope.AutoApkDownloadDialog(
@@ -65,6 +70,7 @@ fun DialogHostScope.AutoApkDownloadDialog(
     playStoreService: PlayStoreService = koinInject(),
     directDownloader: DirectApkDownloader = koinInject(),
     downloadUrlResolver: DownloadUrlResolver = koinInject(),
+    apkVerifier: ApkVerifier = koinInject(),
     filesystem: Filesystem = koinInject()
 ) {
     val uriHandler = LocalUriHandler.current
@@ -79,6 +85,21 @@ fun DialogHostScope.AutoApkDownloadDialog(
         )
     }
     var webViewUrl by remember { mutableStateOf<String?>(null) }
+
+    suspend fun verifyAndDeliver(file: File) {
+        state = AutoDownloadUiState.Working(ApkDownloadProgress(status = "Verifying APK…"))
+        val verification = apkVerifier.verify(
+            file = file,
+            expectedPackageName = packageName,
+            expectedVersionName = requestedVersion,
+            tempDir = filesystem.uiTempDir
+        )
+        if (verification.hasWarnings) {
+            state = AutoDownloadUiState.VerificationWarning(verification)
+        } else {
+            onApkDownloaded(Uri.fromFile(file))
+        }
+    }
 
     val fallbackFileName = remember(packageName, requestedVersion) {
         val pkg = (packageName ?: "app").replace(Regex("[^a-zA-Z0-9._-]"), "_")
@@ -120,7 +141,7 @@ fun DialogHostScope.AutoApkDownloadDialog(
 
                 when (playResult) {
                     is PlayDownloadResult.Success -> {
-                        onApkDownloaded(Uri.fromFile(playResult.file))
+                        verifyAndDeliver(playResult.file)
                         return@LaunchedEffect
                     }
                     is PlayDownloadResult.Cancelled -> return@LaunchedEffect
@@ -163,7 +184,7 @@ fun DialogHostScope.AutoApkDownloadDialog(
 
             when (directResult) {
                 is DirectDownloadResult.Success -> {
-                    onApkDownloaded(Uri.fromFile(directResult.file))
+                    verifyAndDeliver(directResult.file)
                     return@LaunchedEffect
                 }
                 is DirectDownloadResult.Cancelled -> return@LaunchedEffect
@@ -194,7 +215,12 @@ fun DialogHostScope.AutoApkDownloadDialog(
             fallbackFileName = fallbackFileName,
             onFileDownloaded = { uri ->
                 webViewUrl = null
-                onApkDownloaded(uri)
+                val path = uri.path
+                if (path != null) {
+                    scope.launch { verifyAndDeliver(File(path)) }
+                } else {
+                    onApkDownloaded(uri)
+                }
             },
             onDismiss = {
                 webViewUrl = null
@@ -214,6 +240,14 @@ fun DialogHostScope.AutoApkDownloadDialog(
                     AppDialogButtonRow(
                         primaryText = stringResource(android.R.string.cancel),
                         onPrimaryClick = onDismiss
+                    )
+                }
+                is AutoDownloadUiState.VerificationWarning -> {
+                    AppDialogButtonRow(
+                        primaryText = "Continue anyway",
+                        onPrimaryClick = { onApkDownloaded(Uri.fromFile(current.result.file)) },
+                        secondaryText = stringResource(android.R.string.cancel),
+                        onSecondaryClick = onDismiss
                     )
                 }
                 is AutoDownloadUiState.FallbackReady -> {
@@ -318,19 +352,39 @@ fun DialogHostScope.AutoApkDownloadDialog(
                             progress = { fraction },
                             modifier = Modifier.fillMaxWidth()
                         )
+                        val speedSuffix = if (progress.speedBytesPerSec > 0L) {
+                            String.format(Locale.US, " · %.1f MB/s", progress.speedBytesPerSec / (1024f * 1024f))
+                        } else ""
                         Text(
                             text = String.format(
                                 Locale.US,
                                 "%.1f / %.1f MB",
                                 progress.bytesRead / (1024f * 1024f),
                                 progress.totalBytes / (1024f * 1024f)
-                            ),
+                            ) + speedSuffix,
                             style = MaterialTheme.typography.bodySmall,
                             color = dialogSecondaryTextColor()
                         )
                     } else {
                         LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
                     }
+                }
+                is AutoDownloadUiState.VerificationWarning -> {
+                    val r = current.result
+                    Text(
+                        text = "APK verification found issues:",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = dialogTextColor()
+                    )
+                    r.warnings.forEach { w ->
+                        Footnote(text = w, tone = SemanticTone.Warning)
+                    }
+                    Text(
+                        text = "SHA-256: ${r.sha256.take(24)}…" +
+                            (r.certSha256?.let { "\nCert: ${it.take(23)}…" }.orEmpty()),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = dialogSecondaryTextColor()
+                    )
                 }
                 is AutoDownloadUiState.FallbackReady -> {
                     Text(

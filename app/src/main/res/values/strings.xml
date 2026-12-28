@@ -1826,4 +1826,6 @@ Details: %2$s"</string>
     <string name="auto_download_fallback_ready">Could not download directly. Open the fallback page inside PatchBox to capture the APK automatically.</string>
     <string name="webview_download_title">In-app downloader</string>
     <string name="webview_download_capturing">Capturing APK download…</string>
+    <string name="patchbox_tools_title">PatchBox Tools</string>
+    <string name="patchbox_tools_summary">Directory, presets &amp; QR, encrypted backup, split installer, inspector &amp; queue</string>
 </resources>

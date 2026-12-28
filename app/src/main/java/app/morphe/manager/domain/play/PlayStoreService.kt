@@ -53,7 +53,24 @@ data class ApkDownloadProgress(
     val bytesRead: Long = 0L,
     val totalBytes: Long = 0L,
     val currentFile: Int = 0,
-    val totalFiles: Int = 0
+    val totalFiles: Int = 0,
+    val speedBytesPerSec: Long = 0L
+)
+
+/** One APK file entry reported by Google Play delivery inspection. */
+data class PlayInspectFile(
+    val name: String,
+    val type: String,
+    val sizeBytes: Long
+)
+
+/** Metadata returned by [PlayStoreService.inspectApp] without downloading the APK. */
+data class PlayInspectInfo(
+    val packageName: String,
+    val versionCode: Long,
+    val isSplit: Boolean,
+    val files: List<PlayInspectFile>,
+    val totalSizeBytes: Long
 )
 
 /** Outcome of attempting to fetch an APK from Google Play via Aurora OSS gplayapi. */
@@ -256,6 +273,55 @@ class PlayStoreService(
             prefs.playSessionJson.update("")
             prefs.playAuthMode.update(PlayAuthMode.ANONYMOUS)
             sessions.invalidateAnonymous()
+        }
+    }
+
+    /**
+     * Resolves delivery metadata for [packageName] (and optional [versionCode]) without
+     * downloading the files, returning split names and sizes for inspection.
+     */
+    suspend fun inspectApp(
+        packageName: String,
+        versionCode: Long? = null,
+        formFactor: FormFactor? = null
+    ): Result<PlayInspectInfo> = withContext(Dispatchers.IO) {
+        runCatching {
+            val cleanPkg = packageName.trim()
+            require(cleanPkg.isNotBlank()) { "Package name is required" }
+            val targetProfile = profileFor(formFactor)
+            activeProfileOverride = targetProfile
+            val authMode = prefs.playAuthMode.get()
+            if (authMode == PlayAuthMode.ACCOUNT && loadCachedAuthSession() == null) {
+                error("Google account mode is selected, but you are not signed in.")
+            }
+            val code = versionCode?.takeIf { it > 0L }
+                ?: lookupLatestVersionCode(cleanPkg)
+                ?: error("App not found or unavailable on Google Play.")
+            when (val attempt = tryResolveDelivery(cleanPkg, code, targetProfile, authMode)) {
+                is DeliveryAttempt.Ok -> {
+                    val apkFiles = attempt.delivery.files.filter {
+                        (it.type == AppFile.Type.BASE || it.type == AppFile.Type.SPLIT) && it.url.isNotBlank()
+                    }
+                    if (apkFiles.isEmpty()) error("Google Play returned no APK files for build $code.")
+                    val isSplit = apkFiles.size > 1 || apkFiles.any { it.type == AppFile.Type.SPLIT }
+                    val items = apkFiles.map { f ->
+                        PlayInspectFile(
+                            name = f.name.ifBlank { f.type.name.lowercase() },
+                            type = f.type.name,
+                            sizeBytes = f.size.coerceAtLeast(0L)
+                        )
+                    }
+                    PlayInspectInfo(
+                        packageName = cleanPkg,
+                        versionCode = code,
+                        isSplit = isSplit,
+                        files = items,
+                        totalSizeBytes = items.sumOf { it.sizeBytes }
+                    )
+                }
+                is DeliveryAttempt.Unavailable -> error(attempt.reason)
+                is DeliveryAttempt.AuthFailed -> error(attempt.reason)
+            }
         }
     }
 

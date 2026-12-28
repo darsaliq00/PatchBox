@@ -15,6 +15,7 @@ import app.morphe.manager.ui.screen.settings.system.AboutSettings
 import app.morphe.manager.ui.screen.settings.system.ApkDownloadHelpersSettings
 import app.morphe.manager.ui.screen.settings.system.InstallerSettings
 import app.morphe.manager.ui.screen.settings.system.NotificationsSettings
+import app.morphe.manager.ui.screen.settings.system.PatchBoxToolsSettings
 import app.morphe.manager.ui.screen.settings.system.PlayStoreSettings
 import app.morphe.manager.ui.screen.settings.system.SettingsBackupSettings
 import app.morphe.manager.ui.screen.settings.system.StorageSettings
@@ -56,6 +57,7 @@ internal fun SettingsSubpageContent(
         SettingsSubpage.STORAGE -> StorageSettings()
         SettingsSubpage.SETTINGS_BACKUP -> SettingsBackupSettings()
         SettingsSubpage.PLAY_STORE -> PlayStoreSettings()
+        SettingsSubpage.PATCHBOX_TOOLS -> PatchBoxToolsSettings()
         SettingsSubpage.APK_DOWNLOAD_HELPERS -> ApkDownloadHelpersSettings()
         SettingsSubpage.ABOUT -> AboutSettings(
             onOpenLicenses = navigation.openLicenses,

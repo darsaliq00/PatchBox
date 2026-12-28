@@ -17,6 +17,7 @@ import app.morphe.manager.domain.apk.DownloadedApkFinder
 import app.morphe.manager.domain.apk.LocalApkSources
 import app.morphe.manager.domain.apk.PM
 import app.morphe.manager.domain.backup.AutoBackup
+import app.morphe.manager.domain.backup.EncryptedBackupManager
 import app.morphe.manager.domain.backup.SettingsExporter
 import app.morphe.manager.domain.batch.BatchPatchCoordinator
 import app.morphe.manager.domain.batch.BatchPlanResolver
@@ -28,11 +29,15 @@ import app.morphe.manager.domain.installer.BatchUninstaller
 import app.morphe.manager.domain.installer.InstallerManager
 import app.morphe.manager.domain.installer.RootInstaller
 import app.morphe.manager.domain.installer.SessionInstaller
+import app.morphe.manager.domain.installer.SplitArchiveInstaller
 import app.morphe.manager.domain.links.AppLinksManager
 import app.morphe.manager.domain.manager.*
+import app.morphe.manager.domain.play.ApkVerifier
 import app.morphe.manager.domain.play.DirectApkDownloader
 import app.morphe.manager.domain.play.PlayStoreService
+import app.morphe.manager.domain.presets.PatchPresetStore
 import app.morphe.manager.domain.repository.PatchBundleRepository
+import app.morphe.manager.domain.repository.SourceDirectoryRepository
 import app.morphe.manager.domain.selection.RunPlanner
 import app.morphe.manager.domain.selection.SavedPatchConfiguration
 import app.morphe.manager.domain.translation.ContentTranslator
@@ -68,6 +73,11 @@ val managerModule = module {
     singleOf(::DownloadUrlResolver)
     singleOf(::PlayStoreService)
     singleOf(::DirectApkDownloader)
+    singleOf(::ApkVerifier)
+    singleOf(::SourceDirectoryRepository)
+    singleOf(::PatchPresetStore)
+    singleOf(::EncryptedBackupManager)
+    singleOf(::SplitArchiveInstaller)
     singleOf(::AppVersionCatalog)
     singleOf(::LocalApkSources)
     singleOf(::DownloadedApkFinder)
