@@ -1,3 +1,10 @@
+## [2.13.1](https://github.com/darsaliq00/PatchBox/releases/tag/v2.13.1) (2026-12-28)
+
+### Features
+
+* **Release Signing:** First build signed with PatchBox's dedicated 4096-bit RSA release keystore. All future releases will update cleanly in place.
+* **In-App Updates & Notifications:** Switched to clean semantic version tags (`v2.13.1`, `v2.13.2`, …) and added automatic version stamping in CI so background update notifications and the in-app updater detect new releases reliably.
+
 ## [2.13.0-patchbox.5](https://github.com/darsaliq00/PatchBox/releases/tag/v2.13.0-patchbox.5) (2026-12-28)
 
 ### Features

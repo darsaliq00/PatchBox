@@ -43,14 +43,23 @@ jobs:
         if: ${{ inputs.existing_run_id == '' }}
         uses: ./.github/actions/setup-build
 
+      - name: Stamp release version
+        if: ${{ inputs.existing_run_id == '' && inputs.release_tag != '' }}
+        run: |
+          VER="${{ inputs.release_tag }}"
+          VER="${VER#v}"
+          echo "version = $VER" > app/gradle.properties
+          echo "Stamped app/gradle.properties with version = $VER"
+
       - name: Configure optional release keystore
         if: ${{ inputs.existing_run_id == '' && inputs.variant == 'release' }}
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
         run: |
           if [ -n "$KEYSTORE_BASE64" ]; then
-            echo "$KEYSTORE_BASE64" | base64 -d > app/keystore.jks
-            echo "Release keystore decoded to app/keystore.jks"
+            printf '%s' "$KEYSTORE_BASE64" | tr -d '\r\n ' | base64 -d > app/keystore.jks
+            test -s app/keystore.jks
+            echo "Release keystore decoded to app/keystore.jks ($(wc -c < app/keystore.jks) bytes)"
           else
             echo "No KEYSTORE_BASE64 secret set; falling back to default debug signing."
           fi
