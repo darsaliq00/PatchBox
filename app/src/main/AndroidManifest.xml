@@ -164,6 +164,16 @@
                     android:host="morphe.software"
                     android:pathPrefix="/add-source" />
             </intent-filter>
+
+            <!-- PatchBox native add-source deep link: patchbox://add-source?<host>=owner/repo -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data
+                    android:scheme="patchbox"
+                    android:host="add-source" />
+            </intent-filter>
         </activity>
 
         <!-- Target of the re-patch launcher shortcut. Not exported, so no other app can send a

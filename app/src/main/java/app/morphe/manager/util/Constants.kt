@@ -62,11 +62,10 @@ const val MANAGER_RELEASE_JSON_URL = "$MANAGER_RAW_URL/main/app-release.json"
 const val MANAGER_PRERELEASE_JSON_URL = "$MANAGER_RAW_URL/dev/app-release.json"
 
 /**
- * Controls whether manager updates are fetched directly from JSON files in the repository instead
- * of using the GitHub API. Disabled in PatchBox so updates and changelogs come directly from
- * PatchBox's GitHub Releases.
+ * Controls whether manager updates are fetched directly from `app-release.json` in
+ * `darsaliq00/PatchBox` instead of hitting the GitHub Releases API first.
  */
-const val USE_MANAGER_DIRECT_JSON = false
+const val USE_MANAGER_DIRECT_JSON = true
 
 /**
  * Controls whether patches are fetched directly from JSON files in the repository instead of using

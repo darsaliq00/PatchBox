@@ -399,7 +399,7 @@ sealed class RemotePatchBundle(
             if ("https://${source.host}/${source.segments.joinToString("/")}" != rootBundle) return null
 
             return buildString {
-                append("$MORPHE_WEBSITE_URL$ADD_SOURCE_PATH?${source.repositoryKey}")
+                append("patchbox://add-source?${source.repositoryKey}")
                 name?.takeIf { it.isNotBlank() }?.let {
                     append("&name=").append(URLEncoder.encode(it, "UTF-8").replace("+", "%20"))
                 }

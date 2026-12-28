@@ -106,6 +106,24 @@ class DownloadUrlResolver(private val releaseAPI: ReleaseAPI) {
         return "https://google.com/search?q=${URLEncoder.encode(query, "UTF-8")}&udm=14"
     }
 
+    /** Direct APKMirror search for [packageName] and optional [version]. */
+    fun apkMirrorSearchUrl(packageName: String, version: String?): String {
+        val query = listOfNotNull(packageName, version).joinToString(" ")
+        return "https://www.apkmirror.com/?post_type=app_release&searchtype=apk&s=${URLEncoder.encode(query, "UTF-8")}"
+    }
+
+    /** Direct APKPure search for [packageName] and optional [version]. */
+    fun apkPureSearchUrl(packageName: String, version: String?): String {
+        val query = listOfNotNull(packageName, version).joinToString(" ")
+        return "https://apkpure.com/search?q=${URLEncoder.encode(query, "UTF-8")}"
+    }
+
+    /** Direct Uptodown search for [packageName] and optional [version]. */
+    fun uptodownSearchUrl(packageName: String, version: String?): String {
+        val query = listOfNotNull(packageName, version).joinToString(" ")
+        return "https://en.uptodown.com/android/search?q=${URLEncoder.encode(query, "UTF-8")}"
+    }
+
     /** Hands back [url], or a web search when it cannot lead to the version that was asked for. */
     private fun finalUrl(url: String, packageName: String, version: String?): String {
         // Uptodown answers a retired download id with its "latest version" page, which is not

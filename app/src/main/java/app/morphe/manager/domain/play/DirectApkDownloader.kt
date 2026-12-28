@@ -97,36 +97,61 @@ class DirectApkDownloader(
         val safeName = fileName.replace(Regex("[^a-zA-Z0-9._-]"), "_")
         val tempFile = File(outputDir, "$safeName.part")
         val targetFile = File(outputDir, safeName)
+        val existingBytes = if (tempFile.exists()) tempFile.length() else 0L
+        var keepPartOnError = false
         try {
-            val request = Request.Builder()
+            fun buildRequest(rangeStart: Long): Request = Request.Builder()
                 .url(url)
                 .apply {
                     if (!userAgent.isNullOrBlank()) header("User-Agent", userAgent)
                     if (!cookies.isNullOrBlank()) header("Cookie", cookies)
                     if (!referer.isNullOrBlank()) header("Referer", referer)
+                    if (rangeStart > 0L) header("Range", "bytes=$rangeStart-")
                 }
                 .get()
                 .build()
 
-            val call = okHttpClient.newCall(request)
+            var call = okHttpClient.newCall(buildRequest(existingBytes))
             suspendCancellableCoroutine { continuation ->
                 continuation.invokeOnCancellation { call.cancel() }
                 try {
-                    call.execute().use { response ->
-                        if (!response.isSuccessful) {
-                            throw IOException("HTTP ${response.code}")
+                    var response = call.execute()
+                    if (response.code == 416 && existingBytes > 0L) {
+                        response.close()
+                        tempFile.delete()
+                        call = okHttpClient.newCall(buildRequest(0L))
+                        continuation.invokeOnCancellation { call.cancel() }
+                        response = call.execute()
+                    }
+                    response.use { res ->
+                        if (!res.isSuccessful) {
+                            keepPartOnError = res.code >= 500
+                            throw IOException("HTTP ${res.code}")
                         }
-                        val contentType = response.header("Content-Type").orEmpty()
+                        val contentType = res.header("Content-Type").orEmpty()
                         if (contentType.contains("text/html", ignoreCase = true)) {
                             throw IOException("Server returned a web page instead of an APK")
                         }
-                        val body = response.body
-                        val total = body.contentLength().coerceAtLeast(0L)
+                        val resumed = res.code == 206 && existingBytes > 0L
+                        val body = res.body
+                        val contentLength = body.contentLength().coerceAtLeast(0L)
+                        val totalFromRange = res.header("Content-Range")
+                            ?.substringAfter('/', "")
+                            ?.trim()
+                            ?.toLongOrNull()
+                        val total = when {
+                            resumed && totalFromRange != null -> totalFromRange
+                            resumed && contentLength > 0L -> existingBytes + contentLength
+                            else -> contentLength
+                        }
                         val buffer = ByteArray(DEFAULT_BUFFER_SIZE * 4)
-                        var readTotal = 0L
+                        var readTotal = if (resumed) existingBytes else 0L
                         var lastReport = 0L
+                        val effectiveStatus = if (resumed) "Resuming download…" else statusLabel
+                        // Keep partial data on transient I/O errors so retrying resumes automatically
+                        keepPartOnError = true
                         body.byteStream().use { input ->
-                            FileOutputStream(tempFile).use { output ->
+                            FileOutputStream(tempFile, resumed).use { output ->
                                 while (true) {
                                     if (continuation.isCancelled) {
                                         throw CancellationException("Download cancelled")
@@ -140,7 +165,7 @@ class DirectApkDownloader(
                                         lastReport = now
                                         onProgress(
                                             ApkDownloadProgress(
-                                                status = statusLabel,
+                                                status = effectiveStatus,
                                                 bytesRead = readTotal,
                                                 totalBytes = total,
                                                 currentFile = 1,
@@ -154,7 +179,7 @@ class DirectApkDownloader(
                         }
                         onProgress(
                             ApkDownloadProgress(
-                                status = statusLabel,
+                                status = effectiveStatus,
                                 bytesRead = readTotal,
                                 totalBytes = if (total > 0L) total else readTotal,
                                 currentFile = 1,
@@ -164,7 +189,7 @@ class DirectApkDownloader(
                         continuation.resumeWith(Result.success(Unit))
                     }
                 } catch (t: Throwable) {
-                    tempFile.delete()
+                    if (!keepPartOnError || t is CancellationException) tempFile.delete()
                     continuation.resumeWith(Result.failure(t))
                 }
             }
@@ -180,8 +205,8 @@ class DirectApkDownloader(
             targetFile.delete()
             DirectDownloadResult.Cancelled
         } catch (e: Exception) {
-            tempFile.delete()
-            Log.w(LOG_TAG, "Direct APK download failed for $url", e)
+            if (!keepPartOnError) tempFile.delete()
+            Log.w(LOG_TAG, "Direct APK download failed for $url (keptPart=$keepPartOnError)", e)
             DirectDownloadResult.Error(e.message ?: "Download failed")
         }
     }

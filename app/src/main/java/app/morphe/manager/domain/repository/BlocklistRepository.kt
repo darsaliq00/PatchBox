@@ -37,21 +37,8 @@ class BlocklistRepository(
         _entries.value = decode(prefs.blocklistCache.get())
     }
 
-    /** Keeps the previous value on failure so offline callers keep working. */
-    suspend fun refresh() {
-        val response: BlocklistResponse = try {
-            http.get(BLOCKED_SOURCES_URL).body()
-        } catch (e: Exception) {
-            Log.w(LOG_TAG, "Failed to refresh source blocklist", e)
-            return
-        }
-        val fresh = response.blocked
-            .asSequence()
-            .filter { it.provider.isNotBlank() && it.repo.isNotBlank() }
-            .associateBy { key(it.provider, it.repo) }
-        _entries.value = fresh
-        prefs.blocklistCache.update(json.encodeToString(fresh.values.toList()))
-    }
+    /** Upstream remote blocklist fetching is disabled in PatchBox; cached entries are preserved. */
+    suspend fun refresh() = Unit
 
     /** Whether the source at [url] is blocked. */
     fun isBlocked(url: String): Boolean = _entries.value.entryFor(url) != null

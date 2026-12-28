@@ -43,10 +43,25 @@ jobs:
         if: ${{ inputs.existing_run_id == '' }}
         uses: ./.github/actions/setup-build
 
+      - name: Configure optional release keystore
+        if: ${{ inputs.existing_run_id == '' && inputs.variant == 'release' }}
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            echo "$KEYSTORE_BASE64" | base64 -d > app/keystore.jks
+            echo "Release keystore decoded to app/keystore.jks"
+          else
+            echo "No KEYSTORE_BASE64 secret set; falling back to default debug signing."
+          fi
+
       - name: Build APK
         if: ${{ inputs.existing_run_id == '' }}
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEYSTORE_ENTRY_ALIAS: ${{ secrets.KEYSTORE_ENTRY_ALIAS }}
+          KEYSTORE_ENTRY_PASSWORD: ${{ secrets.KEYSTORE_ENTRY_PASSWORD }}
           _JAVA_OPTIONS: "-Djava.awt.headless=true"
         run: |
           chmod +x ./gradlew
@@ -55,6 +70,10 @@ jobs:
           else
             ./gradlew :app:assembleDebug --stacktrace
           fi
+
+      - name: Clean up decoded keystore
+        if: ${{ always() && inputs.existing_run_id == '' && inputs.variant == 'release' }}
+        run: rm -f app/keystore.jks
 
       - name: Collect APK
         env:
@@ -94,9 +113,10 @@ jobs:
           SHA=$(sha256sum "$APK" | awk '{print $1}')
           NOTES="**PatchBox** (${{ inputs.variant }} build) — unofficial fork of \`MorpheApp/morphe-manager\`.
 
-          - Package ID: \`com.darsaliq.patchbox\` (installs side-by-side with official Morphe)
+          - Package ID: \`com.msinfotech.patchbox\` (installs side-by-side with official Morphe)
           - Built-in Google Play APK downloader (\`gplayapi\` 4.0.1: anonymous + Google account/AAS login)
-          - Direct HTTP / GitHub release downloads + in-app WebView fallback
+          - Direct HTTP / GitHub release downloads with resume + in-app WebView fallback & mirror search
+          - Native \`patchbox://add-source\` deep links + in-app community source interceptor
           - File: \`$APK_NAME\`
           - SHA-256: \`$SHA\`"
 
@@ -108,4 +128,23 @@ jobs:
               --target "${{ github.ref_name }}" \
               --title "PatchBox $TAG (${{ inputs.variant }})" \
               --notes "$NOTES"
+          fi
+
+          if [ "${{ inputs.variant }}" = "release" ] && [ "${{ github.ref_name }}" = "main" ]; then
+            PUBLISHED_AT=$(date -u +"%Y-%m-%dT%H:%M:%SZ")
+            DL_URL="https://github.com/${{ github.repository }}/releases/download/$TAG/$APK_NAME"
+            jq -n \
+              --arg version "$TAG" \
+              --arg download_url "$DL_URL" \
+              --arg created_at "$PUBLISHED_AT" \
+              --arg description "PatchBox $TAG release (SHA-256: $SHA)" \
+              '{version: $version, download_url: $download_url, created_at: $created_at, description: $description}' \
+              > app-release.json
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add app-release.json
+            if ! git diff --cached --quiet; then
+              git commit -m "chore: update app-release.json for $TAG [skip ci]"
+              git push origin HEAD:main
+            fi
           fi

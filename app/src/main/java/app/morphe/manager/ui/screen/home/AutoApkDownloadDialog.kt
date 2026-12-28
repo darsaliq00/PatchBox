@@ -218,27 +218,58 @@ fun DialogHostScope.AutoApkDownloadDialog(
                 }
                 is AutoDownloadUiState.FallbackReady -> {
                     AppDialogActions(
-                        actions = listOf(
-                            DialogAction(
-                                text = stringResource(R.string.auto_download_open_in_app_browser),
-                                onClick = { webViewUrl = current.url },
-                                icon = MaterialSymbols.Rounded.Public
-                            ),
-                            DialogAction(
-                                text = stringResource(R.string.auto_download_open_external_browser),
-                                onClick = { runCatching { uriHandler.openUri(current.url) } },
-                                icon = MaterialSymbols.Rounded.Open_in_new
-                            ),
-                            DialogAction(
-                                text = stringResource(R.string.auto_download_try_again),
-                                onClick = { attempt++ },
-                                icon = MaterialSymbols.Rounded.Refresh
-                            ),
-                            DialogAction(
-                                text = stringResource(android.R.string.cancel),
-                                onClick = onDismiss
+                        actions = buildList {
+                            add(
+                                DialogAction(
+                                    text = stringResource(R.string.auto_download_open_in_app_browser),
+                                    onClick = { webViewUrl = current.url },
+                                    icon = MaterialSymbols.Rounded.Public
+                                )
                             )
-                        ),
+                            if (packageName != null) {
+                                add(
+                                    DialogAction(
+                                        text = "Search APKMirror",
+                                        onClick = { webViewUrl = downloadUrlResolver.apkMirrorSearchUrl(packageName, requestedVersion) },
+                                        icon = MaterialSymbols.Rounded.Public
+                                    )
+                                )
+                                add(
+                                    DialogAction(
+                                        text = "Search APKPure",
+                                        onClick = { webViewUrl = downloadUrlResolver.apkPureSearchUrl(packageName, requestedVersion) },
+                                        icon = MaterialSymbols.Rounded.Public
+                                    )
+                                )
+                                add(
+                                    DialogAction(
+                                        text = "Search Uptodown",
+                                        onClick = { webViewUrl = downloadUrlResolver.uptodownSearchUrl(packageName, requestedVersion) },
+                                        icon = MaterialSymbols.Rounded.Public
+                                    )
+                                )
+                            }
+                            add(
+                                DialogAction(
+                                    text = stringResource(R.string.auto_download_open_external_browser),
+                                    onClick = { runCatching { uriHandler.openUri(current.url) } },
+                                    icon = MaterialSymbols.Rounded.Open_in_new
+                                )
+                            )
+                            add(
+                                DialogAction(
+                                    text = stringResource(R.string.auto_download_try_again),
+                                    onClick = { attempt++ },
+                                    icon = MaterialSymbols.Rounded.Refresh
+                                )
+                            )
+                            add(
+                                DialogAction(
+                                    text = stringResource(android.R.string.cancel),
+                                    onClick = onDismiss
+                                )
+                            )
+                        },
                         layout = DialogButtonLayout.Vertical
                     )
                 }

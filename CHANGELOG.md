@@ -1,3 +1,17 @@
+## [2.13.0-patchbox.5](https://github.com/darsaliq00/PatchBox/releases/tag/v2.13.0-patchbox.5) (2026-12-28)
+
+### Features
+
+* **Custom Deep Links:** Registered native `patchbox://add-source` deep-link handling and updated shared source links to emit `patchbox://add-source?...`.
+* **Download Resume:** Added HTTP `Range` resume support for interrupted direct/WebView APK downloads (preserving `.part` files on transient network errors).
+* **Quick Mirror Search:** Added one-tap **APKMirror**, **APKPure**, and **Uptodown** search shortcuts inside the automatic download fallback dialog.
+* **Static Update Feed:** Added `app-release.json` auto-updated by GitHub Actions and switched update checks to read it first with direct fallback to PatchBox's GitHub Releases API (removing upstream Morphe API update/blocklist calls).
+* **Optional Release Signing:** Wired optional `KEYSTORE_BASE64` / password / alias GitHub Actions secrets into the release workflow.
+
+### Bug Fixes
+
+* **Release Notes:** Fixed the workflow release notes template to report `com.msinfotech.patchbox`.
+
 ## [2.13.0-patchbox.4](https://github.com/darsaliq00/PatchBox/releases/tag/v2.13.0-patchbox.4) (2026-12-27)
 
 ### Features

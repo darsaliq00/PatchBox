@@ -17,7 +17,7 @@ class AddSourceLinkTest {
     @Test
     fun `github root bundle on stable branch is shared`() {
         assertEquals(
-            "https://morphe.software/add-source?github=crimera/piko",
+            "patchbox://add-source?github=crimera/piko",
             addSourceLinkForEndpoint(
                 "https://raw.githubusercontent.com/crimera/piko/main/patches-bundle.json",
                 name = null
@@ -28,7 +28,7 @@ class AddSourceLinkTest {
     @Test
     fun `github root bundle on dev branch is shared`() {
         assertEquals(
-            "https://morphe.software/add-source?github=hoo-dles/morphe-patches",
+            "patchbox://add-source?github=hoo-dles/morphe-patches",
             addSourceLinkForEndpoint(
                 "https://raw.githubusercontent.com/hoo-dles/morphe-patches/dev/patches-bundle.json",
                 name = null
@@ -39,7 +39,7 @@ class AddSourceLinkTest {
     @Test
     fun `gitlab root bundle is shared`() {
         assertEquals(
-            "https://morphe.software/add-source?gitlab=owner/repo",
+            "patchbox://add-source?gitlab=owner/repo",
             addSourceLinkForEndpoint(
                 "https://gitlab.com/owner/repo/-/raw/main/patches-bundle.json",
                 name = null
@@ -50,7 +50,7 @@ class AddSourceLinkTest {
     @Test
     fun `codeberg root bundle is shared`() {
         assertEquals(
-            "https://morphe.software/add-source?codeberg=owner/repo",
+            "patchbox://add-source?codeberg=owner/repo",
             addSourceLinkForEndpoint(
                 "https://codeberg.org/owner/repo/raw/branch/dev/patches-bundle.json",
                 name = null
@@ -61,7 +61,7 @@ class AddSourceLinkTest {
     @Test
     fun `name is encoded as a query value`() {
         assertEquals(
-            "https://morphe.software/add-source?github=owner/repo&name=Piko%20%26%20Co",
+            "patchbox://add-source?github=owner/repo&name=Piko%20%26%20Co",
             addSourceLinkForEndpoint(
                 "https://raw.githubusercontent.com/owner/repo/main/patches-bundle.json",
                 name = "Piko & Co"
@@ -72,7 +72,7 @@ class AddSourceLinkTest {
     @Test
     fun `blank name is left out`() {
         assertEquals(
-            "https://morphe.software/add-source?github=owner/repo",
+            "patchbox://add-source?github=owner/repo",
             addSourceLinkForEndpoint(
                 "https://raw.githubusercontent.com/owner/repo/main/patches-bundle.json",
                 name = " "

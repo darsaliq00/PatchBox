@@ -381,10 +381,7 @@ class ReleaseAPI(
 
         val candidate = if (USE_MANAGER_DIRECT_JSON) {
             getManagerFromJson(branch).fallbackTo {
-                Log.w(LOG_TAG, "Manager JSON unavailable, falling back to Morphe API")
-                getManagerFromApi(branch)
-            }.fallbackTo {
-                Log.w(LOG_TAG, "Manager JSON unavailable through Morphe API, falling back to GitHub API")
+                Log.w(LOG_TAG, "PatchBox update JSON unavailable, falling back to GitHub API")
                 getManagerFromGitHub()
             }
         } else {
