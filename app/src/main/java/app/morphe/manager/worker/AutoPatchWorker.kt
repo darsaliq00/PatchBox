@@ -16,6 +16,7 @@ import androidx.work.*
 import app.morphe.manager.MainActivity
 import app.morphe.manager.R
 import app.morphe.manager.data.platform.Filesystem
+import app.morphe.manager.domain.health.DeviceHealthGuard
 import app.morphe.manager.domain.manager.PreferencesManager
 import app.morphe.manager.domain.play.PlayDownloadResult
 import app.morphe.manager.domain.play.PlayStoreService
@@ -26,8 +27,9 @@ import kotlinx.coroutines.flow.first
 import java.util.concurrent.TimeUnit
 
 /**
- * Scheduled background queue that pre-downloads stock APKs for patched apps when on Wi-Fi /
- * charging (configurable) and posts a notification when they are ready to patch in PatchBox.
+ * Scheduled background queue that verifies battery & thermal safety, pre-downloads missing stock
+ * APKs for patched apps when on Wi-Fi / charging, and posts a notification with a 1-tap
+ * Patch Outdated shortcut when ready.
  */
 class AutoPatchWorker(
     private val context: Context,
@@ -36,12 +38,27 @@ class AutoPatchWorker(
     private val installedAppRepository: InstalledAppRepository,
     private val originalApkRepository: OriginalApkRepository,
     private val playStoreService: PlayStoreService,
+    private val healthGuard: DeviceHealthGuard,
     private val fs: Filesystem
 ) : CoroutineWorker(context, params) {
 
     override suspend fun doWork(): Result {
-        if (!prefs.autoPatchQueueEnabled.get() && !inputData.getBoolean(KEY_FORCE_RUN, false)) {
+        val forced = inputData.getBoolean(KEY_FORCE_RUN, false)
+        if (!prefs.autoPatchQueueEnabled.get() && !forced) {
             return Result.success()
+        }
+        if (prefs.thermalGuardEnabled.get()) {
+            val health = healthGuard.check(
+                minBatteryPercent = prefs.minBatteryPercent.get(),
+                maxTemperatureCelsius = prefs.maxTempCelsius.get()
+            )
+            if (!health.isHealthy) {
+                Log.w(LOG_TAG, "AutoPatchWorker paused by health guard: ${health.warnings.joinToString()}")
+                if (forced) {
+                    notifyDeferred(health.warnings.joinToString(" · "))
+                }
+                return Result.retry()
+            }
         }
         if (!prefs.playDownloadEnabled.get()) {
             return Result.success()
@@ -70,7 +87,7 @@ class AutoPatchWorker(
                 }
             }
             if (downloadedCount > 0) {
-                notifyReady(downloadedCount)
+                notifyReady(downloadedCount, prefs.autoPatchNotifyBatch.get())
             }
             Log.d(LOG_TAG, "AutoPatchWorker completed (downloaded=$downloadedCount)")
             Result.success()
@@ -80,7 +97,7 @@ class AutoPatchWorker(
         }
     }
 
-    private fun notifyReady(count: Int) {
+    private fun notifyReady(count: Int, includeBatchAction: Boolean) {
         val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         nm.createNotificationChannel(
             NotificationChannel(CHANNEL_ID, "PatchBox Auto-Download Queue", NotificationManager.IMPORTANCE_DEFAULT)
@@ -94,14 +111,41 @@ class AutoPatchWorker(
             openIntent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
-        val notification = NotificationCompat.Builder(context, CHANNEL_ID)
+        val builder = NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_notification_done)
             .setContentTitle("PatchBox queue ready")
             .setContentText("Downloaded $count stock APK(s) — tap to open and patch.")
             .setContentIntent(pi)
             .setAutoCancel(true)
+        if (includeBatchAction) {
+            val batchIntent = Intent(context, MainActivity::class.java).apply {
+                action = MainActivity.ACTION_BATCH_PATCH
+                putExtra(MainActivity.EXTRA_BATCH_OUTDATED_ONLY, true)
+                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+            }
+            val batchPi = PendingIntent.getActivity(
+                context,
+                NOTIFICATION_ID + 1,
+                batchIntent,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            )
+            builder.addAction(0, "Patch outdated", batchPi)
+        }
+        nm.notify(NOTIFICATION_ID, builder.build())
+    }
+
+    private fun notifyDeferred(reason: String) {
+        val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        nm.createNotificationChannel(
+            NotificationChannel(CHANNEL_ID, "PatchBox Auto-Download Queue", NotificationManager.IMPORTANCE_LOW)
+        )
+        val notification = NotificationCompat.Builder(context, CHANNEL_ID)
+            .setSmallIcon(R.drawable.ic_notification_done)
+            .setContentTitle("PatchBox queue paused")
+            .setContentText(reason)
+            .setAutoCancel(true)
             .build()
-        nm.notify(NOTIFICATION_ID, notification)
+        nm.notify(NOTIFICATION_ID + 2, notification)
     }
 
     companion object {

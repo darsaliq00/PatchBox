@@ -124,6 +124,11 @@ class PreferencesManager(
     val webdavUsername = stringPreference("patchbox_webdav_username", "")
     val webdavPassword = stringPreference("patchbox_webdav_password", "")
     val webdavRemotePath = stringPreference("patchbox_webdav_remote_path", "patchbox/backup.patchbox")
+    val thermalGuardEnabled = booleanPreference("patchbox_thermal_guard_enabled", true)
+    val minBatteryPercent = intPreference("patchbox_min_battery_percent", 20)
+    val maxTempCelsius = intPreference("patchbox_max_temp_celsius", 43)
+    val mirrorFallbackOrder = stringPreference("patchbox_mirror_fallback_order", "APKMIRROR,APKPURE,UPTODOWN")
+    val autoPatchNotifyBatch = booleanPreference("patchbox_auto_patch_notify_batch", true)
 
     /** Whether other apps may start a batch patch run through an intent. */
     val externalBatchPatchEnabled = booleanPreference("external_batch_patch_enabled", false)

@@ -1,3 +1,14 @@
+## [2.17.0](https://github.com/darsaliq00/PatchBox/releases/tag/v2.17.0) (2026-12-30)
+
+### Features
+
+* **Battery & Thermal Guard:** Monitors battery %, charging state, and temperature; safely pauses background queue runs when low or warm (configurable thresholds).
+* **Multi-Mirror Fallback Order:** Customize the priority order of APKMirror, APKPure, and Uptodown fallback search buttons in `AutoApkDownloadDialog`.
+* **Upgraded Auto-Queue Notification:** Adds a 1-tap **Patch outdated** action on background queue completion notifications while respecting battery & thermal limits.
+* **Patch Conflict & Dependency Checker:** Scans enabled sources for duplicate patches across bundles, multiple clone/rename providers, and missing MicroG/GmsCore companions.
+* **App Cloning Helper:** Lists apps whose loaded bundles include package-rename patches and copies suggested side-by-side package IDs with one tap.
+* **Split APK Merger:** Combines `.apks` / `.xapk` / `.apkm` split bundles into a single APK (preserving native library alignment, stripping stale signatures, and signing with PatchBox's internal keystore).
+
 ## [2.16.0](https://github.com/darsaliq00/PatchBox/releases/tag/v2.16.0) (2026-12-30)
 
 ### Features

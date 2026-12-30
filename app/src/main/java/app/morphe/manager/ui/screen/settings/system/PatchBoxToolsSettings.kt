@@ -34,10 +34,14 @@ import app.morphe.manager.R
 import app.morphe.manager.data.platform.Filesystem
 import app.morphe.manager.domain.apk.ApkExtractor
 import app.morphe.manager.domain.apk.ExtractableApp
+import app.morphe.manager.domain.apk.SplitApkMerger
 import app.morphe.manager.domain.backup.EncryptedBackupManager
 import app.morphe.manager.domain.backup.WebDavSyncClient
+import app.morphe.manager.domain.bundles.AppCloneHelper
+import app.morphe.manager.domain.bundles.PatchConflictChecker
 import app.morphe.manager.domain.bundles.PatchDiffStore
 import app.morphe.manager.domain.bundles.RemotePatchBundle
+import app.morphe.manager.domain.health.DeviceHealthGuard
 import app.morphe.manager.domain.history.RunHistoryStore
 import app.morphe.manager.domain.installer.ApkInstaller
 import app.morphe.manager.domain.installer.RollbackStore
@@ -79,7 +83,8 @@ import java.util.Locale
  * Unified PatchBox Tools hub: Health Dashboard, Native Source Directory, Patch Presets + QR,
  * Encrypted `.patchbox` Backup & Restore, WebDAV Sync, DoH & Proxy, Local Wi-Fi Quick Share,
  * Patch Diff Viewer, Run History & Speed Log, 1-Tap Rollback, Icon & Branding Studio,
- * Standalone Split Installer, APK Extractor, MicroG Helper, Key Pinning, Play Inspector & Queue.
+ * Battery & Thermal Guard, Mirror Fallback Order, Conflict Checker, App Cloning Helper,
+ * Split APK Merger, Standalone Split Installer, APK Extractor, MicroG Helper, Key Pinning & Queue.
  */
 @Composable
 fun PatchBoxToolsSettings(
@@ -92,6 +97,10 @@ fun PatchBoxToolsSettings(
     backupManager: EncryptedBackupManager = koinInject(),
     webDavClient: WebDavSyncClient = koinInject(),
     patchDiffStore: PatchDiffStore = koinInject(),
+    conflictChecker: PatchConflictChecker = koinInject(),
+    cloneHelper: AppCloneHelper = koinInject(),
+    healthGuard: DeviceHealthGuard = koinInject(),
+    splitMerger: SplitApkMerger = koinInject(),
     runHistoryStore: RunHistoryStore = koinInject(),
     rollbackStore: RollbackStore = koinInject(),
     apkInstaller: ApkInstaller = koinInject(),
@@ -121,6 +130,7 @@ fun PatchBoxToolsSettings(
     val wifiOnly by prefs.autoPatchWifiOnly.getAsState()
     val chargingOnly by prefs.autoPatchChargingOnly.getAsState()
     val autoDeleteStock by prefs.autoDeleteStockApkAfterInstall.getAsState()
+    val autoPatchNotifyBatch by prefs.autoPatchNotifyBatch.getAsState()
 
     val cachedBytes = remember(savedApks) {
         savedApks.sumOf { runCatching { File(it.filePath).length() }.getOrDefault(0L) }
@@ -140,6 +150,11 @@ fun PatchBoxToolsSettings(
     var showRunHistory by remember { mutableStateOf(false) }
     var showRollback by remember { mutableStateOf(false) }
     var showBranding by remember { mutableStateOf(false) }
+    var showHealthGuard by remember { mutableStateOf(false) }
+    var showMirrorOrder by remember { mutableStateOf(false) }
+    var showConflicts by remember { mutableStateOf(false) }
+    var showCloner by remember { mutableStateOf(false) }
+    var showMerger by remember { mutableStateOf(false) }
     var showEncryptExportPassword by remember { mutableStateOf(false) }
     var pendingDecryptUri by remember { mutableStateOf<Uri?>(null) }
     var pendingExtractPkg by remember { mutableStateOf<ExtractableApp?>(null) }
@@ -346,6 +361,48 @@ fun PatchBoxToolsSettings(
             currentIcon = themeSettingsViewModel.appIcon,
             onApplyIcon = { themeSettingsViewModel.applyAppIcon(it) },
             onDismiss = { showBranding = false }
+        )
+    }
+
+    DialogHost(visible = showHealthGuard) {
+        HealthGuardDialog(
+            guard = healthGuard,
+            prefs = prefs,
+            messages = messages,
+            onDismiss = { showHealthGuard = false }
+        )
+    }
+
+    DialogHost(visible = showMirrorOrder) {
+        MirrorOrderDialog(
+            prefs = prefs,
+            messages = messages,
+            onDismiss = { showMirrorOrder = false }
+        )
+    }
+
+    DialogHost(visible = showConflicts) {
+        ConflictCheckerDialog(
+            checker = conflictChecker,
+            patchBundleRepository = patchBundleRepository,
+            onDismiss = { showConflicts = false }
+        )
+    }
+
+    DialogHost(visible = showCloner) {
+        AppCloneDialog(
+            helper = cloneHelper,
+            patchBundleRepository = patchBundleRepository,
+            messages = messages,
+            onDismiss = { showCloner = false }
+        )
+    }
+
+    DialogHost(visible = showMerger) {
+        SplitMergerDialog(
+            merger = splitMerger,
+            messages = messages,
+            onDismiss = { showMerger = false }
         )
     }
 
@@ -585,12 +642,52 @@ fun PatchBoxToolsSettings(
         }
 
         SettingsGroup {
+            SettingsItem(
+                onClick = { showHealthGuard = true },
+                title = "Battery & Thermal Guard",
+                subtitle = "Pause queue runs on low battery or high temperature",
+                leadingContent = { ThemedIcon(icon = MaterialSymbols.Rounded.Thermostat) }
+            )
+            SettingsItem(
+                onClick = { showMirrorOrder = true },
+                title = "Mirror Fallback Order",
+                subtitle = "Reorder APKMirror, APKPure & Uptodown fallback buttons",
+                leadingContent = { ThemedIcon(icon = MaterialSymbols.Rounded.Sort) }
+            )
+            SettingsItem(
+                onClick = { showConflicts = true },
+                title = "Conflict & Dependency Checker",
+                subtitle = "Detect duplicate patches, rename clashes & missing MicroG",
+                leadingContent = { ThemedIcon(icon = MaterialSymbols.Rounded.Health_and_safety) }
+            )
+            SettingsItem(
+                onClick = { showCloner = true },
+                title = "App Cloning Helper",
+                subtitle = "Find cloneable apps & copy side-by-side package IDs",
+                leadingContent = { ThemedIcon(icon = MaterialSymbols.Rounded.Content_copy) }
+            )
+            SettingsItem(
+                onClick = { showMerger = true },
+                title = "Split APK Merger",
+                subtitle = "Combine .apks/.xapk/.apkm into one signed .apk file",
+                leadingContent = { ThemedIcon(icon = MaterialSymbols.Rounded.Merge) }
+            )
+        }
+
+        SettingsGroup {
             SettingsSwitchItem(
                 checked = autoDeleteStock,
                 onToggle = { scope.launch { prefs.autoDeleteStockApkAfterInstall.update(!autoDeleteStock) } },
                 icon = MaterialSymbols.Rounded.Delete,
                 title = "Auto-delete stock APK after install",
                 subtitle = "Frees storage automatically once a patched app installs"
+            )
+            SettingsSwitchItem(
+                checked = autoPatchNotifyBatch,
+                onToggle = { scope.launch { prefs.autoPatchNotifyBatch.update(!autoPatchNotifyBatch) } },
+                icon = MaterialSymbols.Rounded.Notifications_active,
+                title = "1-tap Patch Outdated action",
+                subtitle = "Show a quick batch-patch button on queue notifications"
             )
             SettingsSwitchItem(
                 checked = autoQueueEnabled,

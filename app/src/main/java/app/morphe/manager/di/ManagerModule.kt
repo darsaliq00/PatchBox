@@ -17,6 +17,7 @@ import app.morphe.manager.domain.apk.ApkSignatureCache
 import app.morphe.manager.domain.apk.DownloadedApkFinder
 import app.morphe.manager.domain.apk.LocalApkSources
 import app.morphe.manager.domain.apk.PM
+import app.morphe.manager.domain.apk.SplitApkMerger
 import app.morphe.manager.domain.backup.AutoBackup
 import app.morphe.manager.domain.backup.EncryptedBackupManager
 import app.morphe.manager.domain.backup.SettingsExporter
@@ -24,10 +25,13 @@ import app.morphe.manager.domain.backup.WebDavSyncClient
 import app.morphe.manager.domain.batch.BatchPatchCoordinator
 import app.morphe.manager.domain.batch.BatchPlanResolver
 import app.morphe.manager.domain.branding.BrandingImageWriter
+import app.morphe.manager.domain.bundles.AppCloneHelper
 import app.morphe.manager.domain.bundles.AppPatchUpdateChecker
 import app.morphe.manager.domain.bundles.AppVersionCatalog
+import app.morphe.manager.domain.bundles.PatchConflictChecker
 import app.morphe.manager.domain.bundles.PatchDiffStore
 import app.morphe.manager.domain.discover.PatchableAppScanner
+import app.morphe.manager.domain.health.DeviceHealthGuard
 import app.morphe.manager.domain.history.RunHistoryStore
 import app.morphe.manager.domain.installer.ApkInstaller
 import app.morphe.manager.domain.installer.BatchUninstaller
@@ -70,6 +74,7 @@ val managerModule = module {
     singleOf(::AutoBackup)
     singleOf(::ApkSignatureCache)
     singleOf(::ApkExtractor)
+    singleOf(::SplitApkMerger)
     singleOf(::PM)
     singleOf(::RootInstaller)
     singleOf(::SessionInstaller)
@@ -91,6 +96,9 @@ val managerModule = module {
     singleOf(::PatchableAppScanner)
     singleOf(::SourceKeyPinner)
     singleOf(::PatchDiffStore)
+    singleOf(::PatchConflictChecker)
+    singleOf(::AppCloneHelper)
+    singleOf(::DeviceHealthGuard)
     singleOf(::LocalWifiShareServer)
     singleOf(::PatchPresetStore)
     singleOf(::EncryptedBackupManager)

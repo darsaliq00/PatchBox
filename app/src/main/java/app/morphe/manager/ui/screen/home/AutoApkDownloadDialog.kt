@@ -77,6 +77,7 @@ fun DialogHostScope.AutoApkDownloadDialog(
     val scope = rememberCoroutineScope()
     val playEnabled by prefs.playDownloadEnabled.getAsState()
     val autoWebView by prefs.autoFallbackToWebView.getAsState()
+    val mirrorOrderRaw by prefs.mirrorFallbackOrder.getAsState()
 
     var attempt by remember { mutableIntStateOf(0) }
     var state by remember {
@@ -261,27 +262,23 @@ fun DialogHostScope.AutoApkDownloadDialog(
                                 )
                             )
                             if (packageName != null) {
-                                add(
-                                    DialogAction(
-                                        text = "Search APKMirror",
-                                        onClick = { webViewUrl = downloadUrlResolver.apkMirrorSearchUrl(packageName, requestedVersion) },
-                                        icon = MaterialSymbols.Rounded.Public
+                                app.morphe.manager.domain.manager.ApkMirrorSite.parseOrder(mirrorOrderRaw).forEach { site ->
+                                    val (label, url) = when (site) {
+                                        app.morphe.manager.domain.manager.ApkMirrorSite.APKMIRROR ->
+                                            "Search APKMirror" to downloadUrlResolver.apkMirrorSearchUrl(packageName, requestedVersion)
+                                        app.morphe.manager.domain.manager.ApkMirrorSite.APKPURE ->
+                                            "Search APKPure" to downloadUrlResolver.apkPureSearchUrl(packageName, requestedVersion)
+                                        app.morphe.manager.domain.manager.ApkMirrorSite.UPTODOWN ->
+                                            "Search Uptodown" to downloadUrlResolver.uptodownSearchUrl(packageName, requestedVersion)
+                                    }
+                                    add(
+                                        DialogAction(
+                                            text = label,
+                                            onClick = { webViewUrl = url },
+                                            icon = MaterialSymbols.Rounded.Public
+                                        )
                                     )
-                                )
-                                add(
-                                    DialogAction(
-                                        text = "Search APKPure",
-                                        onClick = { webViewUrl = downloadUrlResolver.apkPureSearchUrl(packageName, requestedVersion) },
-                                        icon = MaterialSymbols.Rounded.Public
-                                    )
-                                )
-                                add(
-                                    DialogAction(
-                                        text = "Search Uptodown",
-                                        onClick = { webViewUrl = downloadUrlResolver.uptodownSearchUrl(packageName, requestedVersion) },
-                                        icon = MaterialSymbols.Rounded.Public
-                                    )
-                                )
+                                }
                             }
                             add(
                                 DialogAction(

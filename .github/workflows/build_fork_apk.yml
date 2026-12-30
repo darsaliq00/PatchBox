@@ -143,6 +143,7 @@ jobs:
           - Discover tab: scans installed apps and suggests patchable apps & online patch sources with consent
           - Network & Sync: DoH (Cloudflare/Google/Quad9/AdGuard), HTTP/SOCKS5 Proxy, WebDAV encrypted cloud sync, Local Wi-Fi QR Quick Share
           - Tools & Observability: Patch Diff Viewer, Run History & Speed Log, 1-Tap Rollback, Quick Settings Tile + Home Widget, Icon & Branding Studio
+          - Power Tools (v2.17.0): Battery & Thermal Guard, Multi-Mirror Fallback Order, Auto-Queue Patch Outdated action, Patch Conflict & Dependency Checker, App Cloning Helper, Split APK Merger
           - PatchBox Tools: Source Directory, Presets & QR, Full Encrypted \`.patchbox\` Backup & Restore, APK Extractor, MicroG Helper, Key Pinning, Split Installer, Play Inspector, Auto-Download Queue, Stock APK Auto-Cleanup
           - \`arm64-v8a\`-aware in-app updater (auto-picks the smaller \`arm64-v8a\` APK on 64-bit ARM devices)
           $HASH_LIST"
