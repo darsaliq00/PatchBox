@@ -37,6 +37,7 @@ import kotlin.math.sign
 enum class MainPage(@param:StringRes val titleRes: Int, val icon: ImageVector) {
     SOURCES(R.string.sources, MaterialSymbols.Rounded.Folder_code),
     APPS(R.string.apps, MaterialSymbols.Rounded.Apps),
+    DISCOVER(R.string.discover, MaterialSymbols.Rounded.Explore),
     SETTINGS(R.string.settings, MaterialSymbols.Rounded.Settings)
 }
 

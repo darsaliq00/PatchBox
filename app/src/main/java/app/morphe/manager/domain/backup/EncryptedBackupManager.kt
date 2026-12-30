@@ -59,7 +59,7 @@ class EncryptedBackupManager(
         runCatching {
             require(password.length >= 6) { "Password must be at least 6 characters" }
             val settingsExport = settingsExporter.managerSettings(SettingsSection.entries.toSet())
-            val settingsStr = json.encodeToString(settingsExport)
+            val settingsStr = SettingsExporter.settingsJson.encodeToString(settingsExport)
             val presetsStr = presetStore.exportAllJson()
             val keystoreBytes = fs.keystoreFile.takeIf { it.exists() }?.readBytes()
             val bundle = PatchBoxBackupBundle(

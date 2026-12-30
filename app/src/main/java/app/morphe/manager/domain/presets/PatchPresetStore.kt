@@ -100,6 +100,17 @@ class PatchPresetStore(
         Bitmap.createBitmap(pixels, sizePx, sizePx, Bitmap.Config.ARGB_8888)
     }.getOrNull()
 
+    /** Decodes a QR code payload from a picked [Bitmap] image (no camera permission needed). */
+    fun decodeQrFromBitmap(bitmap: Bitmap): String? = runCatching {
+        val w = bitmap.width
+        val h = bitmap.height
+        val pixels = IntArray(w * h)
+        bitmap.getPixels(pixels, 0, w, 0, 0, w, h)
+        val source = com.google.zxing.RGBLuminanceSource(w, h, pixels)
+        val binary = com.google.zxing.BinaryBitmap(com.google.zxing.common.HybridBinarizer(source))
+        com.google.zxing.MultiFormatReader().decode(binary).text
+    }.getOrNull()
+
     private fun writeAll(presets: List<PatchPreset>) {
         storeFile.parentFile?.mkdirs()
         storeFile.writeText(json.encodeToString(PatchPresetFile(presets = presets)))

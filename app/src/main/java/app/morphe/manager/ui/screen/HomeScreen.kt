@@ -27,6 +27,7 @@ import app.morphe.manager.ui.model.HomeAppItem
 import app.morphe.manager.ui.model.HomeAppStatus
 import app.morphe.manager.ui.model.batchTarget
 import app.morphe.manager.ui.model.navigation.Patcher
+import app.morphe.manager.ui.screen.discover.DiscoverPage
 import app.morphe.manager.ui.screen.home.*
 import app.morphe.manager.ui.screen.settings.SettingsNavigation
 import app.morphe.manager.ui.screen.settings.SettingsPage
@@ -319,6 +320,7 @@ fun HomeScreen(
             when (MainPage.entries[pagerState.currentPage]) {
                 MainPage.APPS -> sectionState.isFooterBarVisible
                 MainPage.SOURCES -> sourcesPageState.isFooterBarVisible
+                MainPage.DISCOVER -> false
                 MainPage.SETTINGS -> false
             }
         },
@@ -358,6 +360,21 @@ fun HomeScreen(
                 onHeaderHeightChange = { pageHeaderHeights[MainPage.SOURCES] = it },
                 // The new source's apps come up on the list, so that is where adding one ends
                 onSourceAdded = { openPage(MainPage.APPS) }
+            )
+
+            MainPage.DISCOVER -> DiscoverPage(
+                bottomBarHeight = bottomBarHeight,
+                onPatchApp = { pkg ->
+                    val existing = homeAppItems.firstOrNull { it.packageName == pkg }
+                    openPage(MainPage.APPS)
+                    if (existing != null) {
+                        homeViewModel.handleAppClick(existing)
+                    } else {
+                        homeViewModel.patchFlow.showPatchDialog(pkg)
+                    }
+                },
+                onSourceAdded = { openPage(MainPage.APPS) },
+                onHeaderHeightChange = { pageHeaderHeights[MainPage.DISCOVER] = it }
             )
 
             MainPage.SETTINGS -> SettingsPage(

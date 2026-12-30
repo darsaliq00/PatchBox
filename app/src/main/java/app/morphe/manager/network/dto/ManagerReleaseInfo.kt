@@ -21,5 +21,7 @@ data class ManagerReleaseInfo(
     @SerialName("created_at")
     val createdAt: String,
     @SerialName("description")
-    val description: String
+    val description: String,
+    @SerialName("arm64_download_url")
+    val arm64DownloadUrl: String? = null
 )

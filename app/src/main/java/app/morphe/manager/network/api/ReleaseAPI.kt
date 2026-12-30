@@ -280,8 +280,14 @@ class ReleaseAPI(
         releaseInfo: ManagerReleaseInfo
     ): ReleaseAsset {
         val version = releaseInfo.version.withVersionPrefix()
+        val isArm64 = android.os.Build.SUPPORTED_ABIS.firstOrNull() == "arm64-v8a"
+        val selectedUrl = if (isArm64 && !releaseInfo.arm64DownloadUrl.isNullOrBlank()) {
+            releaseInfo.arm64DownloadUrl
+        } else {
+            releaseInfo.downloadUrl
+        }
         return ReleaseAsset(
-            downloadUrl = releaseInfo.downloadUrl,
+            downloadUrl = selectedUrl,
             createdAt = parseTimestamp(releaseInfo.createdAt),
             pageUrl = releasePageUrl(config.htmlUrl, version),
             description = releaseInfo.description,

@@ -9,6 +9,8 @@ import android.app.Application
 import android.util.Log
 import app.morphe.manager.domain.apk.PM
 import app.morphe.manager.domain.installer.InstallerManager.InstallPlan
+import app.morphe.manager.domain.manager.PreferencesManager
+import app.morphe.manager.domain.repository.OriginalApkRepository
 import app.morphe.manager.util.sha256OrNull
 import app.morphe.manager.util.simpleMessage
 import kotlinx.coroutines.CancellationException
@@ -27,7 +29,9 @@ class ApkInstaller(
     private val pm: PM,
     private val sessionInstaller: SessionInstaller,
     private val rootInstaller: RootInstaller,
-    private val installerManager: InstallerManager
+    private val installerManager: InstallerManager,
+    private val prefs: PreferencesManager,
+    private val originalApkRepository: OriginalApkRepository
 ) {
     /**
      * Installs [apk], which installs as [packageName], through [plan]. Morphe updating itself ends
@@ -70,14 +74,27 @@ class ApkInstaller(
         } catch (e: InstallCancelledException) {
             if (!isInstalled(apk, packageName)) throw e
             Log.w(TAG, "The installer reported $packageName canceled, but the installed APK matches")
+            cleanupStockIfEnabled(packageName, replacesSelf)
             return InstallResult.Success
         }
 
         if (result is InstallResult.Failure && isInstalled(apk, packageName)) {
             Log.w(TAG, "The installer reported $packageName failed, but the installed APK matches")
+            cleanupStockIfEnabled(packageName, replacesSelf)
             return InstallResult.Success
         }
+        if (result is InstallResult.Success) {
+            cleanupStockIfEnabled(packageName, replacesSelf)
+        }
         return result
+    }
+
+    private suspend fun cleanupStockIfEnabled(packageName: String, replacesSelf: Boolean) {
+        if (replacesSelf) return
+        if (runCatching { prefs.autoDeleteStockApkAfterInstall.get() }.getOrDefault(false)) {
+            runCatching { originalApkRepository.delete(packageName) }
+                .onFailure { Log.w(TAG, "Failed to auto-delete stock APK for $packageName", it) }
+        }
     }
 
     /**

@@ -114,6 +114,7 @@ class PreferencesManager(
     val autoPatchQueueEnabled = booleanPreference("patchbox_auto_queue_enabled", false)
     val autoPatchWifiOnly = booleanPreference("patchbox_auto_queue_wifi_only", true)
     val autoPatchChargingOnly = booleanPreference("patchbox_auto_queue_charging_only", true)
+    val autoDeleteStockApkAfterInstall = booleanPreference("patchbox_auto_delete_stock_apk", false)
 
     /** Whether other apps may start a batch patch run through an intent. */
     val externalBatchPatchEnabled = booleanPreference("external_batch_patch_enabled", false)

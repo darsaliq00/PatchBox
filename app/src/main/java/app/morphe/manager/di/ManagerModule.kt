@@ -12,6 +12,7 @@ package app.morphe.manager.di
 
 import app.morphe.manager.data.images.AvatarCache
 import app.morphe.manager.data.images.PlayStoreIcons
+import app.morphe.manager.domain.apk.ApkExtractor
 import app.morphe.manager.domain.apk.ApkSignatureCache
 import app.morphe.manager.domain.apk.DownloadedApkFinder
 import app.morphe.manager.domain.apk.LocalApkSources
@@ -24,6 +25,7 @@ import app.morphe.manager.domain.batch.BatchPlanResolver
 import app.morphe.manager.domain.branding.BrandingImageWriter
 import app.morphe.manager.domain.bundles.AppPatchUpdateChecker
 import app.morphe.manager.domain.bundles.AppVersionCatalog
+import app.morphe.manager.domain.discover.PatchableAppScanner
 import app.morphe.manager.domain.installer.ApkInstaller
 import app.morphe.manager.domain.installer.BatchUninstaller
 import app.morphe.manager.domain.installer.InstallerManager
@@ -34,10 +36,12 @@ import app.morphe.manager.domain.links.AppLinksManager
 import app.morphe.manager.domain.manager.*
 import app.morphe.manager.domain.play.ApkVerifier
 import app.morphe.manager.domain.play.DirectApkDownloader
+import app.morphe.manager.domain.play.MicroGHelper
 import app.morphe.manager.domain.play.PlayStoreService
 import app.morphe.manager.domain.presets.PatchPresetStore
 import app.morphe.manager.domain.repository.PatchBundleRepository
 import app.morphe.manager.domain.repository.SourceDirectoryRepository
+import app.morphe.manager.domain.security.SourceKeyPinner
 import app.morphe.manager.domain.selection.RunPlanner
 import app.morphe.manager.domain.selection.SavedPatchConfiguration
 import app.morphe.manager.domain.translation.ContentTranslator
@@ -60,6 +64,7 @@ val managerModule = module {
     singleOf(::SettingsExporter)
     singleOf(::AutoBackup)
     singleOf(::ApkSignatureCache)
+    singleOf(::ApkExtractor)
     singleOf(::PM)
     singleOf(::RootInstaller)
     singleOf(::SessionInstaller)
@@ -72,9 +77,12 @@ val managerModule = module {
     singleOf(::UpdateNotificationDelivery)
     singleOf(::DownloadUrlResolver)
     singleOf(::PlayStoreService)
+    singleOf(::MicroGHelper)
     singleOf(::DirectApkDownloader)
     singleOf(::ApkVerifier)
     singleOf(::SourceDirectoryRepository)
+    singleOf(::PatchableAppScanner)
+    singleOf(::SourceKeyPinner)
     singleOf(::PatchPresetStore)
     singleOf(::EncryptedBackupManager)
     singleOf(::SplitArchiveInstaller)

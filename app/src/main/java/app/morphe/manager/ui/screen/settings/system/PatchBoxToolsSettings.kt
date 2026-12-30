@@ -7,6 +7,8 @@ package app.morphe.manager.ui.screen.settings.system
 
 import android.content.Intent
 import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.net.Uri
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -22,6 +24,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -29,9 +32,13 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.morphe.manager.R
 import app.morphe.manager.data.platform.Filesystem
+import app.morphe.manager.domain.apk.ApkExtractor
+import app.morphe.manager.domain.apk.ExtractableApp
 import app.morphe.manager.domain.backup.EncryptedBackupManager
+import app.morphe.manager.domain.bundles.RemotePatchBundle
 import app.morphe.manager.domain.installer.SplitArchiveInstaller
 import app.morphe.manager.domain.manager.PreferencesManager
+import app.morphe.manager.domain.play.MicroGHelper
 import app.morphe.manager.domain.play.PlayDownloadResult
 import app.morphe.manager.domain.play.PlayInspectInfo
 import app.morphe.manager.domain.play.PlayStoreService
@@ -42,22 +49,30 @@ import app.morphe.manager.domain.repository.InstalledAppRepository
 import app.morphe.manager.domain.repository.OriginalApkRepository
 import app.morphe.manager.domain.repository.PatchBundleRepository
 import app.morphe.manager.domain.repository.SourceDirectoryRepository
+import app.morphe.manager.domain.security.PinAuditEntry
+import app.morphe.manager.domain.security.PinAuditStatus
+import app.morphe.manager.domain.security.SourceKeyPinner
 import app.morphe.manager.notification.UserMessages
 import app.morphe.manager.ui.screen.shared.*
+import app.morphe.manager.ui.viewmodel.ImportExportViewModel
 import app.morphe.manager.ui.viewmodel.MainViewModel
 import app.morphe.manager.util.communityPatchesUrl
 import app.morphe.manager.worker.AutoPatchWorker
 import com.composables.icons.materialsymbols.MaterialSymbols
 import com.composables.icons.materialsymbols.rounded.*
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import org.koin.androidx.compose.koinViewModel
 import org.koin.compose.koinInject
 import java.io.File
 import java.util.Locale
 
 /**
- * Unified PatchBox Tools hub: Health Dashboard, Native Source Directory, Patch Presets + QR,
- * Encrypted `.patchbox` Backup, Standalone Split Installer, Play Store Inspector, and Auto Queue.
+ * Unified PatchBox Tools hub: Health Dashboard, Native Source Directory, Patch Presets + QR
+ * (encode, decode from image, 1-tap apply), Full Encrypted `.patchbox` Backup & Restore,
+ * Standalone Split Installer, APK Extractor, MicroG Helper, Source Signing-Key Pinning,
+ * Play Store Inspector, and Auto-Download Queue + Stock APK Auto-Cleanup.
  */
 @Composable
 fun PatchBoxToolsSettings(
@@ -69,9 +84,13 @@ fun PatchBoxToolsSettings(
     presetStore: PatchPresetStore = koinInject(),
     backupManager: EncryptedBackupManager = koinInject(),
     splitInstaller: SplitArchiveInstaller = koinInject(),
+    apkExtractor: ApkExtractor = koinInject(),
+    microGHelper: MicroGHelper = koinInject(),
+    keyPinner: SourceKeyPinner = koinInject(),
     playStoreService: PlayStoreService = koinInject(),
     fs: Filesystem = koinInject(),
     messages: UserMessages = koinInject(),
+    importExportViewModel: ImportExportViewModel = koinViewModel(),
     mainViewModel: MainViewModel = koinViewModel(
         viewModelStoreOwner = LocalActivity.current as ComponentActivity
     )
@@ -86,6 +105,7 @@ fun PatchBoxToolsSettings(
     val autoQueueEnabled by prefs.autoPatchQueueEnabled.getAsState()
     val wifiOnly by prefs.autoPatchWifiOnly.getAsState()
     val chargingOnly by prefs.autoPatchChargingOnly.getAsState()
+    val autoDeleteStock by prefs.autoDeleteStockApkAfterInstall.getAsState()
 
     val cachedBytes = remember(savedApks) {
         savedApks.sumOf { runCatching { File(it.filePath).length() }.getOrDefault(0L) }
@@ -95,8 +115,12 @@ fun PatchBoxToolsSettings(
     var showDirectory by remember { mutableStateOf(false) }
     var showPresets by remember { mutableStateOf(false) }
     var showInspector by remember { mutableStateOf(false) }
+    var showExtractor by remember { mutableStateOf(false) }
+    var showMicroG by remember { mutableStateOf(false) }
+    var showKeyPins by remember { mutableStateOf(false) }
     var showEncryptExportPassword by remember { mutableStateOf(false) }
-    var pendingDecryptUri by remember { mutableStateOf<android.net.Uri?>(null) }
+    var pendingDecryptUri by remember { mutableStateOf<Uri?>(null) }
+    var pendingExtractPkg by remember { mutableStateOf<ExtractableApp?>(null) }
 
     val splitPicker = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.OpenDocument()
@@ -110,6 +134,28 @@ fun PatchBoxToolsSettings(
                     messages.show("Install completed!")
                 }.onFailure { err ->
                     messages.show("Install failed: ${err.message}", long = true)
+                }
+            }
+        }
+    }
+
+    val extractSaver = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.CreateDocument("application/octet-stream")
+    ) { uri ->
+        val appToExtract = pendingExtractPkg
+        pendingExtractPkg = null
+        if (uri != null && appToExtract != null) {
+            scope.launch {
+                busyMessage = "Extracting ${appToExtract.label}…"
+                val res = apkExtractor.extractToUri(appToExtract.packageName, uri)
+                busyMessage = null
+                res.onSuccess { isSplit ->
+                    messages.show(
+                        if (isSplit) "Exported ${appToExtract.label} as split .apks"
+                        else "Exported ${appToExtract.label} APK"
+                    )
+                }.onFailure { err ->
+                    messages.show("Export failed: ${err.message}", long = true)
                 }
             }
         }
@@ -137,7 +183,7 @@ fun PatchBoxToolsSettings(
             onAddSource = { entry ->
                 showDirectory = false
                 mainViewModel.pendingDeepLinkSource = MainViewModel.DeepLinkSource(
-                    url = entry.url,
+                    url = entry.bundleUrl.ifBlank { entry.url },
                     name = entry.name
                 )
             },
@@ -152,9 +198,8 @@ fun PatchBoxToolsSettings(
     DialogHost(visible = showPresets) {
         PresetsDialog(
             presetStore = presetStore,
-            currentSourceUrls = sources.mapNotNull {
-                (it as? app.morphe.manager.domain.bundles.RemotePatchBundle)?.endpoint
-            },
+            patchBundleRepository = patchBundleRepository,
+            currentSourceUrls = sources.mapNotNull { (it as? RemotePatchBundle)?.endpoint },
             messages = messages,
             onDismiss = { showPresets = false }
         )
@@ -169,10 +214,40 @@ fun PatchBoxToolsSettings(
         )
     }
 
+    DialogHost(visible = showExtractor) {
+        ApkExtractorDialog(
+            extractor = apkExtractor,
+            onPickApp = { item ->
+                showExtractor = false
+                pendingExtractPkg = item
+                val safe = item.label.replace(Regex("[^a-zA-Z0-9._-]"), "_")
+                val ext = if (item.isSplit) "apks" else "apk"
+                extractSaver.launch("$safe.$ext")
+            },
+            onDismiss = { showExtractor = false }
+        )
+    }
+
+    DialogHost(visible = showMicroG) {
+        MicroGDialog(
+            helper = microGHelper,
+            onDismiss = { showMicroG = false }
+        )
+    }
+
+    DialogHost(visible = showKeyPins) {
+        SourceKeyPinDialog(
+            pinner = keyPinner,
+            sources = sources,
+            messages = messages,
+            onDismiss = { showKeyPins = false }
+        )
+    }
+
     DialogHost(visible = showEncryptExportPassword) {
         PasswordPromptDialog(
             title = "Encrypt backup",
-            description = "Choose a password (min 6 chars) to encrypt settings, presets, and your internal patching keystore into a single .patchbox file.",
+            description = "Choose a password (min 6 chars) to encrypt settings, sources, selections, presets, and your internal patching keystore into a single .patchbox file.",
             confirmLabel = "Encrypt & save",
             onConfirm = { password ->
                 val targetUri = pendingBackupSaveUriHolder.uri
@@ -197,7 +272,7 @@ fun PatchBoxToolsSettings(
     DialogHost(target = pendingDecryptUri) { uri ->
         PasswordPromptDialog(
             title = "Restore encrypted backup",
-            description = "Enter the password used to encrypt this .patchbox file. Restores presets and your internal patching keystore.",
+            description = "Enter the password for this .patchbox archive to restore settings, sources, selections, presets, and your internal patching keystore.",
             confirmLabel = "Decrypt & restore",
             onConfirm = { password ->
                 pendingDecryptUri = null
@@ -206,8 +281,20 @@ fun PatchBoxToolsSettings(
                     val res = backupManager.decryptFromUri(uri, password)
                     res.onSuccess { bundle ->
                         backupManager.restoreKeystoreAndPresets(bundle)
-                        busyMessage = null
-                        messages.show("Restored keystore and presets from .patchbox backup!")
+                        val tmpSettings = withContext(Dispatchers.IO) {
+                            File(context.cacheDir, "restore_settings_${System.currentTimeMillis()}.json").apply {
+                                writeText(bundle.settingsJson)
+                            }
+                        }
+                        importExportViewModel.importManagerSettings(
+                            source = Uri.fromFile(tmpSettings),
+                            mode = PatchBundleRepository.ImportMode.Merge
+                        ) {
+                            messages.show("Full .patchbox backup restored!")
+                        }.invokeOnCompletion {
+                            tmpSettings.delete()
+                            busyMessage = null
+                        }
                     }.onFailure { err ->
                         busyMessage = null
                         messages.show("Restore failed: ${err.message}", long = true)
@@ -219,7 +306,6 @@ fun PatchBoxToolsSettings(
     }
 
     SettingsColumn {
-        // Health & Compatibility Dashboard Card
         SurfaceCard(cornerRadius = Defaults.CornerLargeIncreased) {
             Column(
                 modifier = Modifier
@@ -265,14 +351,35 @@ fun PatchBoxToolsSettings(
             SettingsItem(
                 onClick = { showPresets = true },
                 title = "Patch Presets & QR",
-                subtitle = "Save reusable profiles and share them as QR codes or JSON",
+                subtitle = "Save, apply, scan QR image, or share reusable profiles",
                 leadingContent = { ThemedIcon(icon = MaterialSymbols.Rounded.Qr_code) }
             )
+            SettingsItem(
+                onClick = { showKeyPins = true },
+                title = "Source Key Pinning",
+                subtitle = "Audit signing keys for third-party patch sources",
+                leadingContent = { ThemedIcon(icon = MaterialSymbols.Rounded.Verified) }
+            )
+            SettingsItem(
+                onClick = { showMicroG = true },
+                title = "MicroG / GmsCore Helper",
+                subtitle = "Check version, battery exemptions & download links",
+                leadingContent = { ThemedIcon(icon = MaterialSymbols.Rounded.Shield) }
+            )
+        }
+
+        SettingsGroup {
             SettingsItem(
                 onClick = { showInspector = true },
                 title = "Play Store Inspector",
                 subtitle = "Inspect splits, sizes, and download a specific version code",
                 leadingContent = { ThemedIcon(icon = MaterialSymbols.Rounded.Search) }
+            )
+            SettingsItem(
+                onClick = { showExtractor = true },
+                title = "Extract Installed APK",
+                subtitle = "Export any installed app as .apk or split .apks archive",
+                leadingContent = { ThemedIcon(icon = MaterialSymbols.Rounded.Download) }
             )
             SettingsItem(
                 onClick = { splitPicker.launch(arrayOf("*/*")) },
@@ -286,18 +393,25 @@ fun PatchBoxToolsSettings(
             SettingsItem(
                 onClick = { backupSaver.launch("backup.patchbox") },
                 title = "Export Encrypted Backup",
-                subtitle = "Save settings, presets & signing key to one AES-256 .patchbox file",
+                subtitle = "Save settings, sources, presets & key to one AES-256 .patchbox file",
                 leadingContent = { ThemedIcon(icon = MaterialSymbols.Rounded.Lock) }
             )
             SettingsItem(
                 onClick = { backupPicker.launch(arrayOf("*/*")) },
                 title = "Restore Encrypted Backup",
-                subtitle = "Decrypt and restore a .patchbox archive",
+                subtitle = "Decrypt and restore full settings, sources, presets & key",
                 leadingContent = { ThemedIcon(icon = MaterialSymbols.Rounded.Key) }
             )
         }
 
         SettingsGroup {
+            SettingsSwitchItem(
+                checked = autoDeleteStock,
+                onToggle = { scope.launch { prefs.autoDeleteStockApkAfterInstall.update(!autoDeleteStock) } },
+                icon = MaterialSymbols.Rounded.Delete,
+                title = "Auto-delete stock APK after install",
+                subtitle = "Frees storage automatically once a patched app installs"
+            )
             SettingsSwitchItem(
                 checked = autoQueueEnabled,
                 onToggle = {
@@ -351,7 +465,7 @@ fun PatchBoxToolsSettings(
 }
 
 private object pendingBackupSaveUriHolder {
-    var uri: android.net.Uri? = null
+    var uri: Uri? = null
 }
 
 @Composable
@@ -429,6 +543,7 @@ private fun DialogHostScope.SourceDirectoryDialog(
 @Composable
 private fun DialogHostScope.PresetsDialog(
     presetStore: PatchPresetStore,
+    patchBundleRepository: PatchBundleRepository,
     currentSourceUrls: List<String>,
     messages: UserMessages,
     onDismiss: () -> Unit
@@ -440,6 +555,32 @@ private fun DialogHostScope.PresetsDialog(
     var importText by remember { mutableStateOf("") }
     var qrBitmap by remember { mutableStateOf<Bitmap?>(null) }
     var qrTitle by remember { mutableStateOf("") }
+
+    val qrImagePicker = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.OpenDocument()
+    ) { uri ->
+        if (uri != null) {
+            scope.launch {
+                val decoded = withContext(Dispatchers.IO) {
+                    context.contentResolver.openInputStream(uri)?.use { stream ->
+                        val bmp = BitmapFactory.decodeStream(stream) ?: return@use null
+                        presetStore.decodeQrFromBitmap(bmp)
+                    }
+                }
+                if (decoded == null) {
+                    messages.show("Could not find a QR code in that image")
+                } else {
+                    presetStore.importFromText(decoded).onSuccess {
+                        presets = presetStore.listPresets()
+                        messages.show("Imported preset \"${it.name}\" from QR!")
+                    }.onFailure {
+                        importText = decoded
+                        messages.show("QR decoded; paste/verify JSON below")
+                    }
+                }
+            }
+        }
+    }
 
     LaunchedEffect(Unit) { presets = presetStore.listPresets() }
 
@@ -475,8 +616,10 @@ private fun DialogHostScope.PresetsDialog(
         title = "Patch Presets & QR",
         footer = {
             AppDialogButtonRow(
-                primaryText = stringResource(R.string.close),
-                onPrimaryClick = onDismiss
+                primaryText = "Scan QR image",
+                onPrimaryClick = { qrImagePicker.launch(arrayOf("image/*")) },
+                secondaryText = stringResource(R.string.close),
+                onSecondaryClick = onDismiss
             )
         }
     ) {
@@ -517,17 +660,30 @@ private fun DialogHostScope.PresetsDialog(
                                 }
                             },
                             title = preset.name,
-                            subtitle = "${preset.sourceUrls.size} source(s) · Tap for QR code",
+                            subtitle = "${preset.sourceUrls.size} source(s) · Tap for QR",
                             leadingContent = { ThemedIcon(icon = MaterialSymbols.Rounded.Qr_code) },
                             trailingContent = {
-                                IconButton(onClick = {
-                                    val share = Intent(Intent.ACTION_SEND).apply {
-                                        type = "text/plain"
-                                        putExtra(Intent.EXTRA_TEXT, presetStore.encodePresetJson(preset))
+                                Row {
+                                    IconButton(onClick = {
+                                        scope.launch {
+                                            val added = patchBundleRepository.createRemotes(preset.sourceUrls)
+                                            messages.show(
+                                                if (added.isNotEmpty()) "Applied \"${preset.name}\" (${added.size} added)"
+                                                else "All sources from \"${preset.name}\" already added"
+                                            )
+                                        }
+                                    }) {
+                                        ThemedIcon(icon = MaterialSymbols.Rounded.Play_arrow)
                                     }
-                                    runCatching { context.startActivity(Intent.createChooser(share, preset.name)) }
-                                }) {
-                                    ThemedIcon(icon = MaterialSymbols.Rounded.Share)
+                                    IconButton(onClick = {
+                                        val share = Intent(Intent.ACTION_SEND).apply {
+                                            type = "text/plain"
+                                            putExtra(Intent.EXTRA_TEXT, presetStore.encodePresetJson(preset))
+                                        }
+                                        runCatching { context.startActivity(Intent.createChooser(share, preset.name)) }
+                                    }) {
+                                        ThemedIcon(icon = MaterialSymbols.Rounded.Share)
+                                    }
                                 }
                             }
                         )
@@ -558,6 +714,202 @@ private fun DialogHostScope.PresetsDialog(
                 },
                 modifier = Modifier.fillMaxWidth()
             ) { Text("Import Preset JSON") }
+        }
+    }
+}
+
+@Composable
+private fun DialogHostScope.ApkExtractorDialog(
+    extractor: ApkExtractor,
+    onPickApp: (ExtractableApp) -> Unit,
+    onDismiss: () -> Unit
+) {
+    var loading by remember { mutableStateOf(true) }
+    var apps by remember { mutableStateOf<List<ExtractableApp>>(emptyList()) }
+    var query by remember { mutableStateOf("") }
+
+    LaunchedEffect(Unit) {
+        apps = extractor.listApps()
+        loading = false
+    }
+
+    val filtered = remember(apps, query) {
+        if (query.isBlank()) apps.take(40)
+        else apps.filter {
+            it.label.contains(query, ignoreCase = true) ||
+                it.packageName.contains(query, ignoreCase = true)
+        }.take(40)
+    }
+
+    AppDialog(
+        onDismissRequest = onDismiss,
+        title = "Extract Installed APK",
+        description = "Pick an app to save as .apk or split .apks archive.",
+        footer = {
+            AppDialogButtonRow(
+                primaryText = stringResource(R.string.close),
+                onPrimaryClick = onDismiss
+            )
+        }
+    ) {
+        Column(verticalArrangement = Arrangement.spacedBy(Defaults.SpaceSmall)) {
+            OutlinedTextField(
+                value = query,
+                onValueChange = { query = it },
+                placeholder = { Text("Search installed apps…") },
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth()
+            )
+            if (loading) {
+                Box(modifier = Modifier.fillMaxWidth().padding(16.dp), contentAlignment = Alignment.Center) {
+                    CircularProgressIndicator(modifier = Modifier.size(28.dp))
+                }
+            } else {
+                SettingsGroup {
+                    filtered.forEach { item ->
+                        val mb = String.format(Locale.US, "%.1f MB", item.totalSizeBytes / (1024f * 1024f))
+                        val kind = if (item.isSplit) "split .apks" else ".apk"
+                        SettingsItem(
+                            onClick = { onPickApp(item) },
+                            title = item.label,
+                            subtitle = "${item.versionName ?: "?"} · $kind · $mb",
+                            leadingContent = { ThemedIcon(icon = MaterialSymbols.Rounded.Download) }
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun DialogHostScope.MicroGDialog(
+    helper: MicroGHelper,
+    onDismiss: () -> Unit
+) {
+    val uriHandler = LocalUriHandler.current
+    val status = remember { helper.checkStatus() }
+
+    AppDialog(
+        onDismissRequest = onDismiss,
+        title = "MicroG / GmsCore Helper",
+        footer = {
+            AppDialogButtonRow(
+                primaryText = stringResource(R.string.close),
+                onPrimaryClick = onDismiss
+            )
+        }
+    ) {
+        Column(verticalArrangement = Arrangement.spacedBy(Defaults.SpaceSmall)) {
+            if (status.isInstalled) {
+                Text(
+                    text = "Installed: ${status.installedPackage} (${status.versionName ?: "unknown"})",
+                    style = MaterialTheme.typography.bodyMedium,
+                    fontWeight = FontWeight.Medium
+                )
+                val optNote = when (status.ignoringBatteryOptimizations) {
+                    true -> "Battery optimization: Unrestricted (OK)"
+                    false -> "Battery optimization is ON — may break notifications & sign-in!"
+                    null -> "Battery optimization status unavailable"
+                }
+                Footnote(
+                    text = optNote,
+                    tone = when (status.ignoringBatteryOptimizations) {
+                        true -> SemanticTone.Success
+                        false -> SemanticTone.Warning
+                        null -> SemanticTone.Neutral
+                    }
+                )
+                if (status.ignoringBatteryOptimizations == false) {
+                    Button(
+                        onClick = { helper.openBatteryOptimizationSettings(status.installedPackage!!) },
+                        modifier = Modifier.fillMaxWidth()
+                    ) { Text("Disable battery optimization") }
+                }
+            } else {
+                Footnote(
+                    text = "No MicroG / GmsCore build detected. Non-root patched YouTube & Music need GmsCore for Google login and notifications.",
+                    tone = SemanticTone.Warning
+                )
+            }
+            OutlinedButton(
+                onClick = { runCatching { uriHandler.openUri(MicroGHelper.REVANCED_GMSCORE_RELEASES) } },
+                modifier = Modifier.fillMaxWidth()
+            ) { Text("Open ReVanced GmsCore Releases") }
+            OutlinedButton(
+                onClick = { runCatching { uriHandler.openUri(MicroGHelper.MICROG_RELEASES) } },
+                modifier = Modifier.fillMaxWidth()
+            ) { Text("Open microG Releases") }
+        }
+    }
+}
+
+@Composable
+private fun DialogHostScope.SourceKeyPinDialog(
+    pinner: SourceKeyPinner,
+    sources: List<app.morphe.manager.domain.bundles.PatchBundleSource>,
+    messages: UserMessages,
+    onDismiss: () -> Unit
+) {
+    val scope = rememberCoroutineScope()
+    var entries by remember { mutableStateOf<List<PinAuditEntry>>(emptyList()) }
+
+    LaunchedEffect(sources) {
+        entries = pinner.auditAndPin(sources)
+    }
+
+    AppDialog(
+        onDismissRequest = onDismiss,
+        title = "Source Signing-Key Pinning",
+        description = "Tracks each remote source's first-seen signing key to alert you if a key unexpectedly changes.",
+        footer = {
+            AppDialogButtonRow(
+                primaryText = "Reset pins",
+                onPrimaryClick = {
+                    scope.launch {
+                        pinner.resetAll()
+                        entries = pinner.auditAndPin(sources)
+                        messages.show("Signing key pins refreshed")
+                    }
+                },
+                secondaryText = stringResource(R.string.close),
+                onSecondaryClick = onDismiss
+            )
+        }
+    ) {
+        Column(verticalArrangement = Arrangement.spacedBy(Defaults.SpaceSmall)) {
+            if (entries.isEmpty()) {
+                Text(
+                    text = "No remote patch sources configured.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = dialogSecondaryTextColor()
+                )
+            } else {
+                entries.forEach { entry ->
+                    val statusText = when (val s = entry.status) {
+                        PinAuditStatus.Verified -> "Verified · ${entry.currentFingerprint?.take(16)}…"
+                        PinAuditStatus.PinnedNew -> "Newly pinned · ${entry.currentFingerprint?.take(16)}…"
+                        PinAuditStatus.Unsigned -> "Unsigned bundle (no key to pin)"
+                        is PinAuditStatus.Changed -> "KEY CHANGED! Expected ${s.pinnedFingerprint.take(12)}…, got ${s.currentFingerprint.take(12)}…"
+                    }
+                    val tone = when (entry.status) {
+                        is PinAuditStatus.Changed -> SemanticTone.Error
+                        PinAuditStatus.Verified, PinAuditStatus.PinnedNew -> SemanticTone.Success
+                        PinAuditStatus.Unsigned -> SemanticTone.Neutral
+                    }
+                    Footnote(text = "${entry.sourceName}: $statusText", tone = tone)
+                    val changed = entry.status as? PinAuditStatus.Changed
+                    if (changed != null) {
+                        TextButton(onClick = {
+                            scope.launch {
+                                pinner.acceptNewKey(entry.endpoint, changed.currentFingerprint)
+                                entries = pinner.auditAndPin(sources)
+                                messages.show("Accepted new key for ${entry.sourceName}")
+                            }
+                        }) { Text("Trust new key") }
+                    }
+                }
+            }
         }
     }
 }

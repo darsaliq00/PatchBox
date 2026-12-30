@@ -173,6 +173,15 @@ class ApkVerifier(
         return md.digest().joinToString("") { "%02x".format(it) }
     }
 
+    /** Returns an existing cached APK/bundle file in [directory] matching [expectedSha256], if any. */
+    suspend fun findDuplicateBySha256(directory: File, expectedSha256: String): File? =
+        withContext(Dispatchers.IO) {
+            if (!directory.exists() || expectedSha256.isBlank()) return@withContext null
+            directory.listFiles()
+                ?.filter { it.isFile && it.length() > 0L && !it.name.endsWith(".part") }
+                ?.firstOrNull { sha256Of(it).equals(expectedSha256, ignoreCase = true) }
+        }
+
     private companion object {
         val KNOWN_ABIS = listOf("arm64-v8a", "armeabi-v7a", "x86_64", "x86")
     }

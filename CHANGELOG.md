@@ -1,3 +1,16 @@
+## [2.15.0](https://github.com/darsaliq00/PatchBox/releases/tag/v2.15.0) (2026-12-30)
+
+### Features
+
+* **Discover Tab (4th Main Tab):** Scans installed apps (including preinstalled/updated apps like YouTube, YouTube Music, and Gboard), checks both your added sources and PatchBox's online directory (`sources-directory.json` + optional deep scan), and lets you consent-add recommended third-party patch bundles with one tap.
+* **Full `.patchbox` Restore:** Encrypted `.patchbox` restore now restores settings, sources, and patch selections alongside presets and your internal patching keystore.
+* **Presets & QR Upgrade:** Added 1-tap **Apply Preset** and **Scan QR image** (decodes QR codes directly from gallery images via ZXing without needing camera permissions).
+* **`arm64-v8a`-Aware In-App Updater:** `app-release.json` now includes `arm64_download_url`, and the updater automatically downloads the smaller `arm64-v8a` APK on 64-bit ARM devices.
+* **APK Extractor (Split-Aware):** Export any installed app directly as a single `.apk` or split `.apks` archive from **PatchBox Tools**.
+* **MicroG / GmsCore Helper:** Detects installed GmsCore/MicroG version, flags battery optimization issues, and offers quick links to settings and official releases.
+* **Source Signing-Key Pinning:** Trust-on-first-use signing key tracking for remote patch sources with alerts if a key changes.
+* **Duplicate Guard & Auto-Cleanup:** Added SHA-256 duplicate lookup helper in `ApkVerifier` and optional auto-delete of cached stock APKs after successful installs.
+
 ## [2.14.0](https://github.com/darsaliq00/PatchBox/releases/tag/v2.14.0) (2026-12-28)
 
 ### Features

@@ -4,23 +4,39 @@
     {
       "name": "Morphe Patches",
       "url": "https://github.com/MorpheApp/morphe-patches",
+      "bundleUrl": "https://raw.githubusercontent.com/MorpheApp/morphe-patches/main/patches-bundle.json",
       "category": "Official",
       "description": "Default upstream patch bundle maintained by MorpheApp.",
-      "apps": ["YouTube", "YouTube Music", "Reddit"]
+      "apps": ["YouTube", "YouTube Music", "Reddit"],
+      "packages": [
+        "com.google.android.youtube",
+        "com.google.android.apps.youtube.music",
+        "com.reddit.frontpage"
+      ]
     },
     {
       "name": "Piko",
       "url": "https://github.com/crimera/piko",
+      "bundleUrl": "https://raw.githubusercontent.com/crimera/piko/main/patches-bundle.json",
+      "patchesListUrl": "https://raw.githubusercontent.com/crimera/piko/main/patches-list.json",
       "category": "Community",
       "description": "Patches for X (Twitter) and Instagram.",
-      "apps": ["X", "Instagram"]
+      "apps": ["X", "Instagram"],
+      "packages": [
+        "com.twitter.android",
+        "com.instagram.android"
+      ]
     },
     {
       "name": "Gboard Patches",
       "url": "https://github.com/jasonwu1994/Gboard-patches",
+      "bundleUrl": "https://raw.githubusercontent.com/jasonwu1994/Gboard-patches/main/patches-bundle.json",
       "category": "Community",
       "description": "Practical upgrades and enhancements for Gboard.",
-      "apps": ["Gboard"]
+      "apps": ["Gboard"],
+      "packages": [
+        "com.google.android.inputmethod.latin"
+      ]
     }
   ]
 }

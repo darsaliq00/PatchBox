@@ -140,7 +140,9 @@ jobs:
 
           - Package ID: \`com.msinfotech.patchbox\` (signed with PatchBox release keystore when secrets are set)
           - Built-in Google Play APK downloader (\`gplayapi\` 4.0.1) + 4x parallel HTTP/2 mirror downloader with resume
-          - PatchBox Tools: Source Directory, Presets & QR, Encrypted \`.patchbox\` Backup, Split Installer, Play Inspector, Auto-Download Queue, Pre-Patch Verifier
+          - Discover tab: scans installed apps and suggests patchable apps & online patch sources with consent
+          - PatchBox Tools: Source Directory, Presets & QR (1-tap apply + image scan), Full Encrypted \`.patchbox\` Backup & Restore, APK Extractor, MicroG Helper, Key Pinning, Split Installer, Play Inspector, Auto-Download Queue, Stock APK Auto-Cleanup
+          - \`arm64-v8a\`-aware in-app updater (auto-picks the smaller \`arm64-v8a\` APK on 64-bit ARM devices)
           $HASH_LIST"
 
           if gh release view "$TAG" -R "${{ github.repository }}" >/dev/null 2>&1; then
@@ -156,12 +158,18 @@ jobs:
           if [ "${{ inputs.variant }}" = "release" ] && [ "${{ github.ref_name }}" = "main" ]; then
             PUBLISHED_AT=$(date -u +"%Y-%m-%dT%H:%M:%SZ")
             DL_URL="https://github.com/${{ github.repository }}/releases/download/$TAG/$APK_NAME"
+            ARM_APK=$(ls out/*-arm64-v8a-*.apk 2>/dev/null | head -n 1 || true)
+            ARM_DL_URL=""
+            if [ -n "$ARM_APK" ]; then
+              ARM_DL_URL="https://github.com/${{ github.repository }}/releases/download/$TAG/$(basename "$ARM_APK")"
+            fi
             jq -n \
               --arg version "$TAG" \
               --arg download_url "$DL_URL" \
+              --arg arm64_download_url "$ARM_DL_URL" \
               --arg created_at "$PUBLISHED_AT" \
               --arg description "PatchBox $TAG release (SHA-256: $SHA)" \
-              '{version: $version, download_url: $download_url, created_at: $created_at, description: $description}' \
+              'if $arm64_download_url != "" then {version: $version, download_url: $download_url, arm64_download_url: $arm64_download_url, created_at: $created_at, description: $description} else {version: $version, download_url: $download_url, created_at: $created_at, description: $description} end' \
               > app-release.json
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
