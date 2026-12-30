@@ -1,3 +1,16 @@
+## [2.16.0](https://github.com/darsaliq00/PatchBox/releases/tag/v2.16.0) (2026-12-30)
+
+### Features
+
+* **DNS-over-HTTPS & Proxy:** Choose Cloudflare, Google, Quad9, or AdGuard DoH plus optional HTTP or SOCKS5 proxy (applied immediately via live OkHttp hooks).
+* **Local Wi-Fi Quick Share:** Built-in temporary HTTP LAN server to share any installed app (`.apk`/`.apks`) or local file via QR code with live download counter.
+* **WebDAV Cloud Sync:** Configure Nextcloud/OwnCloud/Synology/WebDAV credentials to test, upload, and restore full AES-256-GCM encrypted `.patchbox` backups.
+* **Patch Diff Viewer:** Save baseline snapshots of loaded patch sources and inspect added/removed patches and version changes after updates.
+* **Run History & Speed Log:** Ring-buffered local log recording downloads (with average MB/s), installs, and rollbacks.
+* **1-Tap Rollback:** Automatically snapshots previous single-APK builds before updates (up to 8 apps) for quick restoration.
+* **Quick Settings Tile & Home-Screen Widget:** Jump straight into **Discover** from Quick Settings, or pin the compact status widget showing patched/source counts with **Apps** and **Discover** shortcuts.
+* **Icon & Branding Studio:** Quick hub to switch PatchBox's launcher icon and create custom adaptive icons and headers for patched apps.
+
 ## [2.15.0](https://github.com/darsaliq00/PatchBox/releases/tag/v2.15.0) (2026-12-30)
 
 ### Features

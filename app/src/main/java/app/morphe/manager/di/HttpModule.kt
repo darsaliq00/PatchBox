@@ -19,31 +19,19 @@ import io.ktor.client.plugins.UserAgent
 import io.ktor.client.plugins.contentnegotiation.*
 import io.ktor.serialization.kotlinx.json.*
 import kotlinx.serialization.json.Json
+import app.morphe.manager.domain.network.DynamicDohDns
+import app.morphe.manager.domain.network.DynamicProxySelector
 import okhttp3.Cache
-import okhttp3.Dns
 import okhttp3.OkHttpClient
 import okhttp3.Protocol
 import org.koin.core.module.dsl.singleOf
 import org.koin.dsl.module
-import java.net.Inet4Address
-import java.net.UnknownHostException
 
 val httpModule = module {
     // The connections, DNS and cache every HTTP client of the app shares
-    fun provideOkHttpClient(fs: Filesystem) = OkHttpClient.Builder()
-        .dns { hostname ->
-            val addresses = try {
-                Dns.SYSTEM.lookup(hostname)
-            } catch (e: SecurityException) {
-                // A firewall or a revoked network permission fails the lookup with EPERM,
-                // which OkHttp would rethrow on its dispatcher thread instead of failing
-                // the call
-                throw UnknownHostException(hostname).apply { initCause(e) }
-            }
-            val ipv4Addresses = addresses.filterIsInstance<Inet4Address>()
-            // Force IPv4 if available, fallback to IPv6 only if no IPv4 addresses are found
-            ipv4Addresses.ifEmpty { addresses }
-        }
+    fun provideOkHttpClient(fs: Filesystem, json: Json) = OkHttpClient.Builder()
+        .dns(DynamicDohDns(json))
+        .proxySelector(DynamicProxySelector())
         // Force HTTP/1.1 to avoid intermittent HTTP/2 PROTOCOL_ERROR stream resets when
         // downloading patch bundles from GitHub-backed endpoints.
         .protocols(listOf(Protocol.HTTP_1_1))

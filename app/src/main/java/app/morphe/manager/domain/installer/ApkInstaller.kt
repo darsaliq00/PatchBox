@@ -8,6 +8,8 @@ package app.morphe.manager.domain.installer
 import android.app.Application
 import android.util.Log
 import app.morphe.manager.domain.apk.PM
+import app.morphe.manager.domain.history.RunHistoryEntry
+import app.morphe.manager.domain.history.RunHistoryStore
 import app.morphe.manager.domain.installer.InstallerManager.InstallPlan
 import app.morphe.manager.domain.manager.PreferencesManager
 import app.morphe.manager.domain.repository.OriginalApkRepository
@@ -31,7 +33,9 @@ class ApkInstaller(
     private val rootInstaller: RootInstaller,
     private val installerManager: InstallerManager,
     private val prefs: PreferencesManager,
-    private val originalApkRepository: OriginalApkRepository
+    private val originalApkRepository: OriginalApkRepository,
+    private val rollbackStore: RollbackStore,
+    private val runHistoryStore: RunHistoryStore
 ) {
     /**
      * Installs [apk], which installs as [packageName], through [plan]. Morphe updating itself ends
@@ -39,9 +43,18 @@ class ApkInstaller(
      *
      * @throws InstallCancelledException if the user dismissed the installer.
      */
-    suspend fun install(plan: InstallPlan, apk: File, packageName: String): InstallResult {
-        Log.d(TAG, "Installing $packageName through ${plan::class.simpleName}")
+    suspend fun install(
+        plan: InstallPlan,
+        apk: File,
+        packageName: String,
+        isRollback: Boolean = false
+    ): InstallResult {
+        Log.d(TAG, "Installing $packageName through ${plan::class.simpleName} (rollback=$isRollback)")
+        val startMs = System.currentTimeMillis()
         val replacesSelf = packageName == app.packageName
+        if (!replacesSelf && !isRollback && runCatching { prefs.saveRollbackBackup.get() }.getOrDefault(true)) {
+            rollbackStore.snapshotInstalledIfEligible(packageName)
+        }
         unmountIfMounted(packageName)
 
         val result = try {
@@ -74,23 +87,61 @@ class ApkInstaller(
         } catch (e: InstallCancelledException) {
             if (!isInstalled(apk, packageName)) throw e
             Log.w(TAG, "The installer reported $packageName canceled, but the installed APK matches")
-            cleanupStockIfEnabled(packageName, replacesSelf)
+            cleanupStockIfEnabled(packageName, replacesSelf || isRollback)
+            recordHistory(packageName, apk, isRollback, true, System.currentTimeMillis() - startMs, plan::class.simpleName.orEmpty())
             return InstallResult.Success
         }
 
-        if (result is InstallResult.Failure && isInstalled(apk, packageName)) {
+        val finalResult = if (result is InstallResult.Failure && isInstalled(apk, packageName)) {
             Log.w(TAG, "The installer reported $packageName failed, but the installed APK matches")
-            cleanupStockIfEnabled(packageName, replacesSelf)
-            return InstallResult.Success
+            InstallResult.Success
+        } else result
+
+        if (finalResult is InstallResult.Success) {
+            cleanupStockIfEnabled(packageName, replacesSelf || isRollback)
         }
-        if (result is InstallResult.Success) {
-            cleanupStockIfEnabled(packageName, replacesSelf)
+        if (!replacesSelf) {
+            recordHistory(
+                packageName = packageName,
+                apk = apk,
+                isRollback = isRollback,
+                success = finalResult is InstallResult.Success,
+                durationMs = System.currentTimeMillis() - startMs,
+                detail = when (finalResult) {
+                    is InstallResult.Failure -> finalResult.message.orEmpty()
+                    is InstallResult.Conflict -> finalResult.message.orEmpty()
+                    else -> plan::class.simpleName.orEmpty()
+                }
+            )
         }
-        return result
+        return finalResult
     }
 
-    private suspend fun cleanupStockIfEnabled(packageName: String, replacesSelf: Boolean) {
-        if (replacesSelf) return
+    private suspend fun recordHistory(
+        packageName: String,
+        apk: File,
+        isRollback: Boolean,
+        success: Boolean,
+        durationMs: Long,
+        detail: String
+    ) {
+        runCatching {
+            runHistoryStore.record(
+                RunHistoryEntry(
+                    kind = if (isRollback) "rollback" else "install",
+                    packageName = packageName,
+                    title = if (isRollback) "Rollback $packageName" else "Install $packageName",
+                    status = if (success) "success" else "failed",
+                    sizeBytes = apk.length(),
+                    durationMs = durationMs,
+                    detail = detail
+                )
+            )
+        }
+    }
+
+    private suspend fun cleanupStockIfEnabled(packageName: String, skip: Boolean) {
+        if (skip) return
         if (runCatching { prefs.autoDeleteStockApkAfterInstall.get() }.getOrDefault(false)) {
             runCatching { originalApkRepository.delete(packageName) }
                 .onFailure { Log.w(TAG, "Failed to auto-delete stock APK for $packageName", it) }

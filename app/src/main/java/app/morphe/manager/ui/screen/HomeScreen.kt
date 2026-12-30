@@ -74,6 +74,8 @@ fun HomeScreen(
     onboardingState: OnboardingState? = null,
     appInfoTriggerPackage: String? = null,
     onAppInfoTriggerHandled: () -> Unit = {},
+    openDiscover: Boolean = false,
+    onDiscoverOpened: () -> Unit = {},
     installViewModel: InstallViewModel = koinViewModel()
 ) {
     val context = LocalContext.current
@@ -87,6 +89,12 @@ fun HomeScreen(
     val pagerState = rememberPagerState(initialPage = MainPage.APPS.ordinal) { MainPage.entries.size }
     val openPage: (MainPage) -> Unit = { page ->
         scope.launch { pagerState.turnTo(page) }
+    }
+    LaunchedEffect(openDiscover) {
+        if (openDiscover) {
+            pagerState.turnTo(MainPage.DISCOVER)
+            onDiscoverOpened()
+        }
     }
     // Turns to each step's page, and back to the apps once the tour ends
     val tourPage = onboardingState?.page

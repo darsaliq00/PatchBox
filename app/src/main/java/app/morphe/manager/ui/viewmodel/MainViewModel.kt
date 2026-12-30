@@ -35,6 +35,7 @@ class MainViewModel(
      * an update check, then resets the flag back to false.
      */
     var pendingUpdateCheck by mutableStateOf(false)
+    var pendingOpenDiscover by mutableStateOf(false)
 
     /**
      * Set by [app.morphe.manager.MainActivity.handleDeepLinkIntent] when the changelog action of

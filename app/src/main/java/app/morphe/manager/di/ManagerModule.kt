@@ -20,15 +20,19 @@ import app.morphe.manager.domain.apk.PM
 import app.morphe.manager.domain.backup.AutoBackup
 import app.morphe.manager.domain.backup.EncryptedBackupManager
 import app.morphe.manager.domain.backup.SettingsExporter
+import app.morphe.manager.domain.backup.WebDavSyncClient
 import app.morphe.manager.domain.batch.BatchPatchCoordinator
 import app.morphe.manager.domain.batch.BatchPlanResolver
 import app.morphe.manager.domain.branding.BrandingImageWriter
 import app.morphe.manager.domain.bundles.AppPatchUpdateChecker
 import app.morphe.manager.domain.bundles.AppVersionCatalog
+import app.morphe.manager.domain.bundles.PatchDiffStore
 import app.morphe.manager.domain.discover.PatchableAppScanner
+import app.morphe.manager.domain.history.RunHistoryStore
 import app.morphe.manager.domain.installer.ApkInstaller
 import app.morphe.manager.domain.installer.BatchUninstaller
 import app.morphe.manager.domain.installer.InstallerManager
+import app.morphe.manager.domain.installer.RollbackStore
 import app.morphe.manager.domain.installer.RootInstaller
 import app.morphe.manager.domain.installer.SessionInstaller
 import app.morphe.manager.domain.installer.SplitArchiveInstaller
@@ -44,6 +48,7 @@ import app.morphe.manager.domain.repository.SourceDirectoryRepository
 import app.morphe.manager.domain.security.SourceKeyPinner
 import app.morphe.manager.domain.selection.RunPlanner
 import app.morphe.manager.domain.selection.SavedPatchConfiguration
+import app.morphe.manager.domain.share.LocalWifiShareServer
 import app.morphe.manager.domain.translation.ContentTranslator
 import app.morphe.manager.notification.UpdateNotificationDelivery
 import app.morphe.manager.notification.UpdateNotifications
@@ -69,6 +74,8 @@ val managerModule = module {
     singleOf(::RootInstaller)
     singleOf(::SessionInstaller)
     singleOf(::InstallerManager)
+    singleOf(::RollbackStore)
+    singleOf(::RunHistoryStore)
     singleOf(::ApkInstaller)
     singleOf(::BatchUninstaller)
     singleOf(::PatchOptionsPreferencesManager)
@@ -83,8 +90,11 @@ val managerModule = module {
     singleOf(::SourceDirectoryRepository)
     singleOf(::PatchableAppScanner)
     singleOf(::SourceKeyPinner)
+    singleOf(::PatchDiffStore)
+    singleOf(::LocalWifiShareServer)
     singleOf(::PatchPresetStore)
     singleOf(::EncryptedBackupManager)
+    singleOf(::WebDavSyncClient)
     singleOf(::SplitArchiveInstaller)
     singleOf(::AppVersionCatalog)
     singleOf(::LocalApkSources)

@@ -115,6 +115,15 @@ class PreferencesManager(
     val autoPatchWifiOnly = booleanPreference("patchbox_auto_queue_wifi_only", true)
     val autoPatchChargingOnly = booleanPreference("patchbox_auto_queue_charging_only", true)
     val autoDeleteStockApkAfterInstall = booleanPreference("patchbox_auto_delete_stock_apk", false)
+    val saveRollbackBackup = booleanPreference("patchbox_save_rollback_backup", true)
+    val dohProvider = stringPreference("patchbox_doh_provider", "SYSTEM")
+    val proxyMode = stringPreference("patchbox_proxy_mode", "NONE")
+    val proxyHost = stringPreference("patchbox_proxy_host", "")
+    val proxyPort = intPreference("patchbox_proxy_port", 8080)
+    val webdavUrl = stringPreference("patchbox_webdav_url", "")
+    val webdavUsername = stringPreference("patchbox_webdav_username", "")
+    val webdavPassword = stringPreference("patchbox_webdav_password", "")
+    val webdavRemotePath = stringPreference("patchbox_webdav_remote_path", "patchbox/backup.patchbox")
 
     /** Whether other apps may start a batch patch run through an intent. */
     val externalBatchPatchEnabled = booleanPreference("external_batch_patch_enabled", false)

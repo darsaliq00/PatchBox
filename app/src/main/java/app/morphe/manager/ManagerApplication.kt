@@ -163,6 +163,16 @@ class ManagerApplication : Application() {
         // Preload preferences and kick off background worker/FCM sync
         scope.launch {
             prefs.preload()
+            app.morphe.manager.domain.network.LiveNetworkConfig.apply(
+                doh = runCatching {
+                    app.morphe.manager.domain.network.DohProvider.valueOf(prefs.dohProvider.get())
+                }.getOrDefault(app.morphe.manager.domain.network.DohProvider.SYSTEM),
+                mode = runCatching {
+                    app.morphe.manager.domain.network.ProxyMode.valueOf(prefs.proxyMode.get())
+                }.getOrDefault(app.morphe.manager.domain.network.ProxyMode.NONE),
+                host = prefs.proxyHost.get(),
+                port = prefs.proxyPort.get()
+            )
 
             // A restored backup carries the tokens of the device it came from, and nothing here
             // can tell whose they are, so this data starts without any and the user enters theirs.

@@ -35,7 +35,12 @@ import app.morphe.manager.data.platform.Filesystem
 import app.morphe.manager.domain.apk.ApkExtractor
 import app.morphe.manager.domain.apk.ExtractableApp
 import app.morphe.manager.domain.backup.EncryptedBackupManager
+import app.morphe.manager.domain.backup.WebDavSyncClient
+import app.morphe.manager.domain.bundles.PatchDiffStore
 import app.morphe.manager.domain.bundles.RemotePatchBundle
+import app.morphe.manager.domain.history.RunHistoryStore
+import app.morphe.manager.domain.installer.ApkInstaller
+import app.morphe.manager.domain.installer.RollbackStore
 import app.morphe.manager.domain.installer.SplitArchiveInstaller
 import app.morphe.manager.domain.manager.PreferencesManager
 import app.morphe.manager.domain.play.MicroGHelper
@@ -52,10 +57,12 @@ import app.morphe.manager.domain.repository.SourceDirectoryRepository
 import app.morphe.manager.domain.security.PinAuditEntry
 import app.morphe.manager.domain.security.PinAuditStatus
 import app.morphe.manager.domain.security.SourceKeyPinner
+import app.morphe.manager.domain.share.LocalWifiShareServer
 import app.morphe.manager.notification.UserMessages
 import app.morphe.manager.ui.screen.shared.*
 import app.morphe.manager.ui.viewmodel.ImportExportViewModel
 import app.morphe.manager.ui.viewmodel.MainViewModel
+import app.morphe.manager.ui.viewmodel.ThemeSettingsViewModel
 import app.morphe.manager.util.communityPatchesUrl
 import app.morphe.manager.worker.AutoPatchWorker
 import com.composables.icons.materialsymbols.MaterialSymbols
@@ -69,10 +76,10 @@ import java.io.File
 import java.util.Locale
 
 /**
- * Unified PatchBox Tools hub: Health Dashboard, Native Source Directory, Patch Presets + QR
- * (encode, decode from image, 1-tap apply), Full Encrypted `.patchbox` Backup & Restore,
- * Standalone Split Installer, APK Extractor, MicroG Helper, Source Signing-Key Pinning,
- * Play Store Inspector, and Auto-Download Queue + Stock APK Auto-Cleanup.
+ * Unified PatchBox Tools hub: Health Dashboard, Native Source Directory, Patch Presets + QR,
+ * Encrypted `.patchbox` Backup & Restore, WebDAV Sync, DoH & Proxy, Local Wi-Fi Quick Share,
+ * Patch Diff Viewer, Run History & Speed Log, 1-Tap Rollback, Icon & Branding Studio,
+ * Standalone Split Installer, APK Extractor, MicroG Helper, Key Pinning, Play Inspector & Queue.
  */
 @Composable
 fun PatchBoxToolsSettings(
@@ -83,6 +90,12 @@ fun PatchBoxToolsSettings(
     directoryRepo: SourceDirectoryRepository = koinInject(),
     presetStore: PatchPresetStore = koinInject(),
     backupManager: EncryptedBackupManager = koinInject(),
+    webDavClient: WebDavSyncClient = koinInject(),
+    patchDiffStore: PatchDiffStore = koinInject(),
+    runHistoryStore: RunHistoryStore = koinInject(),
+    rollbackStore: RollbackStore = koinInject(),
+    apkInstaller: ApkInstaller = koinInject(),
+    wifiShareServer: LocalWifiShareServer = koinInject(),
     splitInstaller: SplitArchiveInstaller = koinInject(),
     apkExtractor: ApkExtractor = koinInject(),
     microGHelper: MicroGHelper = koinInject(),
@@ -91,6 +104,7 @@ fun PatchBoxToolsSettings(
     fs: Filesystem = koinInject(),
     messages: UserMessages = koinInject(),
     importExportViewModel: ImportExportViewModel = koinViewModel(),
+    themeSettingsViewModel: ThemeSettingsViewModel = koinViewModel(),
     mainViewModel: MainViewModel = koinViewModel(
         viewModelStoreOwner = LocalActivity.current as ComponentActivity
     )
@@ -101,6 +115,7 @@ fun PatchBoxToolsSettings(
     val sources by patchBundleRepository.sources.collectAsStateWithLifecycle(initialValue = emptyList())
     val installedApps by installedAppRepository.getAll().collectAsStateWithLifecycle(initialValue = emptyList())
     val savedApks by originalApkRepository.getAll().collectAsStateWithLifecycle(initialValue = emptyList())
+    val wifiShareState by wifiShareServer.state.collectAsStateWithLifecycle()
 
     val autoQueueEnabled by prefs.autoPatchQueueEnabled.getAsState()
     val wifiOnly by prefs.autoPatchWifiOnly.getAsState()
@@ -118,6 +133,13 @@ fun PatchBoxToolsSettings(
     var showExtractor by remember { mutableStateOf(false) }
     var showMicroG by remember { mutableStateOf(false) }
     var showKeyPins by remember { mutableStateOf(false) }
+    var showDohProxy by remember { mutableStateOf(false) }
+    var showWifiShare by remember { mutableStateOf(false) }
+    var showWebDav by remember { mutableStateOf(false) }
+    var showPatchDiff by remember { mutableStateOf(false) }
+    var showRunHistory by remember { mutableStateOf(false) }
+    var showRollback by remember { mutableStateOf(false) }
+    var showBranding by remember { mutableStateOf(false) }
     var showEncryptExportPassword by remember { mutableStateOf(false) }
     var pendingDecryptUri by remember { mutableStateOf<Uri?>(null) }
     var pendingExtractPkg by remember { mutableStateOf<ExtractableApp?>(null) }
@@ -241,6 +263,89 @@ fun PatchBoxToolsSettings(
             sources = sources,
             messages = messages,
             onDismiss = { showKeyPins = false }
+        )
+    }
+
+    DialogHost(visible = showDohProxy) {
+        DohProxyDialog(
+            prefs = prefs,
+            messages = messages,
+            onDismiss = { showDohProxy = false }
+        )
+    }
+
+    DialogHost(visible = showWifiShare) {
+        LocalWifiShareDialog(
+            server = wifiShareServer,
+            presetStore = presetStore,
+            apkExtractor = apkExtractor,
+            messages = messages,
+            onDismiss = { showWifiShare = false }
+        )
+    }
+
+    DialogHost(visible = showWebDav) {
+        WebDavSyncDialog(
+            prefs = prefs,
+            client = webDavClient,
+            messages = messages,
+            onBundleRestored = { bundle ->
+                showWebDav = false
+                scope.launch {
+                    busyMessage = "Restoring WebDAV backup…"
+                    backupManager.restoreKeystoreAndPresets(bundle)
+                    val tmpSettings = withContext(Dispatchers.IO) {
+                        File(context.cacheDir, "webdav_restore_${System.currentTimeMillis()}.json").apply {
+                            writeText(bundle.settingsJson)
+                        }
+                    }
+                    importExportViewModel.importManagerSettings(
+                        source = Uri.fromFile(tmpSettings),
+                        mode = PatchBundleRepository.ImportMode.Merge
+                    ) {
+                        messages.show("WebDAV backup restored!")
+                    }.invokeOnCompletion {
+                        tmpSettings.delete()
+                        busyMessage = null
+                    }
+                }
+            },
+            onDismiss = { showWebDav = false }
+        )
+    }
+
+    DialogHost(visible = showPatchDiff) {
+        PatchDiffDialog(
+            diffStore = patchDiffStore,
+            patchBundleRepository = patchBundleRepository,
+            messages = messages,
+            onDismiss = { showPatchDiff = false }
+        )
+    }
+
+    DialogHost(visible = showRunHistory) {
+        RunHistoryDialog(
+            store = runHistoryStore,
+            messages = messages,
+            onDismiss = { showRunHistory = false }
+        )
+    }
+
+    DialogHost(visible = showRollback) {
+        RollbackDialog(
+            store = rollbackStore,
+            apkInstaller = apkInstaller,
+            prefs = prefs,
+            messages = messages,
+            onDismiss = { showRollback = false }
+        )
+    }
+
+    DialogHost(visible = showBranding) {
+        BrandingStudioDialog(
+            currentIcon = themeSettingsViewModel.appIcon,
+            onApplyIcon = { themeSettingsViewModel.applyAppIcon(it) },
+            onDismiss = { showBranding = false }
         )
     }
 
@@ -386,6 +491,81 @@ fun PatchBoxToolsSettings(
                 title = "Install Split APK Bundle",
                 subtitle = "Directly install .apk, .apks, .xapk, or .apkm without patching",
                 leadingContent = { ThemedIcon(icon = MaterialSymbols.Rounded.Install_mobile) }
+            )
+        }
+
+        if (wifiShareState.running && wifiShareState.url != null) {
+            SurfaceCard(cornerRadius = Defaults.CornerLargeIncreased) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(Defaults.SpaceMedium),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = "Wi-Fi Share Active",
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.SemiBold,
+                            color = MaterialTheme.colorScheme.primary
+                        )
+                        Text(
+                            text = "${wifiShareState.fileName} · ${wifiShareState.downloadsServed} served",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                    TextButton(onClick = { wifiShareServer.stop() }) { Text("Stop") }
+                }
+            }
+        }
+
+        SettingsGroup {
+            SettingsItem(
+                onClick = { showDohProxy = true },
+                title = "DNS-over-HTTPS & Proxy",
+                subtitle = "Cloudflare, Google, Quad9, AdGuard DoH & HTTP/SOCKS5 proxy",
+                leadingContent = { ThemedIcon(icon = MaterialSymbols.Rounded.Dns) }
+            )
+            SettingsItem(
+                onClick = { showWifiShare = true },
+                title = "Local Wi-Fi Quick Share",
+                subtitle = "Share APKs or backups over LAN with a scannable QR code",
+                leadingContent = { ThemedIcon(icon = MaterialSymbols.Rounded.Qr_code_2) }
+            )
+            SettingsItem(
+                onClick = { showWebDav = true },
+                title = "WebDAV Cloud Sync",
+                subtitle = "Sync encrypted .patchbox backups with Nextcloud / WebDAV",
+                leadingContent = { ThemedIcon(icon = MaterialSymbols.Rounded.Cloud_upload) }
+            )
+        }
+
+        SettingsGroup {
+            SettingsItem(
+                onClick = { showPatchDiff = true },
+                title = "Patch Diff Viewer",
+                subtitle = "See added/removed patches & version changes per source",
+                leadingContent = { ThemedIcon(icon = MaterialSymbols.Rounded.Difference) }
+            )
+            SettingsItem(
+                onClick = { showRunHistory = true },
+                title = "Run History & Speed Log",
+                subtitle = "Recent downloads (MB/s), installs, and rollbacks",
+                leadingContent = { ThemedIcon(icon = MaterialSymbols.Rounded.History) }
+            )
+            SettingsItem(
+                onClick = { showRollback = true },
+                title = "1-Tap Rollback",
+                subtitle = "Restore previous single-APK builds saved before updates",
+                leadingContent = { ThemedIcon(icon = MaterialSymbols.Rounded.Undo) }
+            )
+            SettingsItem(
+                onClick = { showBranding = true },
+                title = "Icon & Branding Studio",
+                subtitle = "Switch launcher icon or build custom icons & headers",
+                leadingContent = { ThemedIcon(icon = MaterialSymbols.Rounded.Palette) }
             )
         }
 

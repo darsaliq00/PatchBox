@@ -260,6 +260,11 @@ class MainActivity : ComponentActivity() {
             return
         }
 
+        if (intent?.action == ACTION_OPEN_DISCOVER) {
+            vm.pendingOpenDiscover = true
+            return
+        }
+
         // Changelog action of an update notification: checks for nothing on the way in, so the
         // notes are read against the installed version
         if (intent?.action == ACTION_SHOW_BUNDLE_CHANGELOG) {
@@ -354,6 +359,9 @@ class MainActivity : ComponentActivity() {
     }
 
     companion object {
+        /** Action used by the Quick Settings tile and home-screen widget to open the Discover tab. */
+        const val ACTION_OPEN_DISCOVER = "com.msinfotech.patchbox.action.OPEN_DISCOVER"
+
         /** Action other apps use to queue a batch patch run. */
         const val ACTION_BATCH_PATCH = "app.morphe.manager.action.BATCH_PATCH"
 
@@ -659,6 +667,8 @@ private fun MorpheManager(vm: MainViewModel) {
                         navController.settingsNavigation(startTour = startOnboardingTour.takeUnless { showOnboarding })
                     },
                     onboardingState = onboardingState.takeIf { showOnboarding },
+                    openDiscover = vm.pendingOpenDiscover,
+                    onDiscoverOpened = { vm.pendingOpenDiscover = false },
                     onStartQuickPatch = { params ->
                         entry.lifecycleScope.launch {
                             navController.navigateComplex(Patcher, params)

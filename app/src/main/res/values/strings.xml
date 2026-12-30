@@ -1829,4 +1829,5 @@ Details: %2$s"</string>
     <string name="patchbox_tools_title">PatchBox Tools</string>
     <string name="patchbox_tools_summary">Directory, presets &amp; QR, encrypted backup, split installer, inspector &amp; queue</string>
     <string name="discover">Discover</string>
+    <string name="patchbox_widget_description">Quick status &amp; shortcuts to PatchBox Apps and Discover</string>
 </resources>

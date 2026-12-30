@@ -7,6 +7,8 @@ package app.morphe.manager.domain.play
 
 import android.os.Build
 import android.util.Log
+import app.morphe.manager.domain.history.RunHistoryEntry
+import app.morphe.manager.domain.history.RunHistoryStore
 import app.morphe.manager.domain.manager.ApkDownloadSource
 import app.morphe.manager.util.APK_EXTENSIONS
 import app.morphe.manager.util.LOG_TAG
@@ -42,7 +44,8 @@ sealed interface DirectDownloadResult {
  */
 class DirectApkDownloader(
     private val okHttpClient: OkHttpClient,
-    private val json: Json
+    private val json: Json,
+    private val runHistoryStore: RunHistoryStore
 ) {
     suspend fun tryDownloadFromUrl(
         url: String,
@@ -265,6 +268,7 @@ class DirectApkDownloader(
                 out.flush()
             }
             val elapsedSec = ((System.nanoTime() - startNanos) / 1e9).coerceAtLeast(0.05)
+            val avgSpeed = (totalBytes / elapsedSec).toLong()
             onProgress(
                 ApkDownloadProgress(
                     status = statusLabel,
@@ -272,9 +276,22 @@ class DirectApkDownloader(
                     totalBytes = totalBytes,
                     currentFile = 1,
                     totalFiles = 1,
-                    speedBytesPerSec = (totalBytes / elapsedSec).toLong()
+                    speedBytesPerSec = avgSpeed
                 )
             )
+            runCatching {
+                runHistoryStore.record(
+                    RunHistoryEntry(
+                        kind = "download",
+                        title = safeName,
+                        status = "success",
+                        sizeBytes = totalBytes,
+                        durationMs = (elapsedSec * 1000).toLong(),
+                        avgSpeedBytesPerSec = avgSpeed,
+                        detail = "${PARALLEL_CHUNKS}x parallel"
+                    )
+                )
+            }
             DirectDownloadResult.Success(targetFile)
         } catch (e: CancellationException) {
             chunkFiles.forEach { it.delete() }
@@ -402,6 +419,22 @@ class DirectApkDownloader(
                 tempFile.copyTo(targetFile, overwrite = true)
                 tempFile.delete()
             }
+            val elapsedSec = ((System.nanoTime() - startNanos) / 1e9).coerceAtLeast(0.05)
+            val totalSize = targetFile.length()
+            val avgSpeed = ((totalSize - existingBytes).coerceAtLeast(0L) / elapsedSec).toLong()
+            runCatching {
+                runHistoryStore.record(
+                    RunHistoryEntry(
+                        kind = "download",
+                        title = targetFile.name,
+                        status = "success",
+                        sizeBytes = totalSize,
+                        durationMs = (elapsedSec * 1000).toLong(),
+                        avgSpeedBytesPerSec = avgSpeed,
+                        detail = if (existingBytes > 0L) "resumed stream" else "single stream"
+                    )
+                )
+            }
             DirectDownloadResult.Success(targetFile)
         } catch (e: CancellationException) {
             tempFile.delete()
@@ -410,6 +443,16 @@ class DirectApkDownloader(
         } catch (e: Exception) {
             if (!keepPartOnError) tempFile.delete()
             Log.w(LOG_TAG, "Direct APK download failed for $url (keptPart=$keepPartOnError)", e)
+            runCatching {
+                runHistoryStore.record(
+                    RunHistoryEntry(
+                        kind = "download",
+                        title = targetFile.name,
+                        status = "failed",
+                        detail = e.message ?: "Download failed"
+                    )
+                )
+            }
             DirectDownloadResult.Error(e.message ?: "Download failed")
         }
     }

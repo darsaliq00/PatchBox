@@ -55,7 +55,7 @@ class EncryptedBackupManager(
     private val presetStore: PatchPresetStore,
     private val json: Json
 ) {
-    suspend fun exportToUri(uri: Uri, password: String): Result<Unit> = withContext(Dispatchers.IO) {
+    suspend fun exportToBytes(password: String): Result<ByteArray> = withContext(Dispatchers.IO) {
         runCatching {
             require(password.length >= 6) { "Password must be at least 6 characters" }
             val settingsExport = settingsExporter.managerSettings(SettingsSection.entries.toSet())
@@ -83,20 +83,25 @@ class EncryptedBackupManager(
                 ivBase64 = Base64.encodeToString(iv, Base64.NO_WRAP),
                 cipherBase64 = Base64.encodeToString(ciphertext, Base64.NO_WRAP)
             )
+            json.encodeToString(envelope).toByteArray(Charsets.UTF_8)
+        }
+    }
+
+    suspend fun exportToUri(uri: Uri, password: String): Result<Unit> = withContext(Dispatchers.IO) {
+        runCatching {
+            val payload = exportToBytes(password).getOrThrow()
             app.contentResolver.openOutputStream(uri)?.use { out ->
-                out.write(json.encodeToString(envelope).toByteArray(Charsets.UTF_8))
+                out.write(payload)
                 out.flush()
             } ?: error("Could not open backup destination")
         }
     }
 
-    suspend fun decryptFromUri(uri: Uri, password: String): Result<PatchBoxBackupBundle> =
+    suspend fun decryptFromBytes(bytes: ByteArray, password: String): Result<PatchBoxBackupBundle> =
         withContext(Dispatchers.IO) {
             runCatching {
                 require(password.isNotEmpty()) { "Password is required" }
-                val raw = app.contentResolver.openInputStream(uri)?.use {
-                    it.readBytes().toString(Charsets.UTF_8)
-                } ?: error("Could not read backup file")
+                val raw = bytes.toString(Charsets.UTF_8)
                 val env = json.decodeFromString<EncryptedEnvelope>(raw)
                 require(env.magic == MAGIC) { "Not a valid .patchbox encrypted backup" }
                 val salt = Base64.decode(env.saltBase64, Base64.NO_WRAP)
@@ -108,6 +113,15 @@ class EncryptedBackupManager(
                 cipher.init(Cipher.DECRYPT_MODE, key, GCMParameterSpec(128, iv))
                 val plaintext = cipher.doFinal(ciphertext).toString(Charsets.UTF_8)
                 json.decodeFromString<PatchBoxBackupBundle>(plaintext)
+            }
+        }
+
+    suspend fun decryptFromUri(uri: Uri, password: String): Result<PatchBoxBackupBundle> =
+        withContext(Dispatchers.IO) {
+            runCatching {
+                val bytes = app.contentResolver.openInputStream(uri)?.use { it.readBytes() }
+                    ?: error("Could not read backup file")
+                decryptFromBytes(bytes, password).getOrThrow()
             }
         }
 
