@@ -1,6 +1,7 @@
 {
-  "version": "v2.14.0",
-  "download_url": "https://github.com/darsaliq00/PatchBox/releases/download/v2.14.0/PatchBox-2.14.0-release.apk",
-  "created_at": "2026-12-28T11:34:49Z",
-  "description": "PatchBox v2.14.0 release (SHA-256: 5f07dc3af5637df03e1a40c348dff1fe38004f5ddf0c7eabaae06f0207cb4b57)"
+  "version": "v2.15.0",
+  "download_url": "https://github.com/darsaliq00/PatchBox/releases/download/v2.15.0/PatchBox-2.15.0-release.apk",
+  "arm64_download_url": "https://github.com/darsaliq00/PatchBox/releases/download/v2.15.0/PatchBox-2.15.0-arm64-v8a-release.apk",
+  "created_at": "2026-12-30T09:06:19Z",
+  "description": "PatchBox v2.15.0 release (SHA-256: ac98b028a10e388368121d885d85079f86febf728b234e324dfc503397bc161a)"
 }
